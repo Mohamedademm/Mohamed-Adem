@@ -1,13 +1,28 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 import App from './App.jsx';
 
-afterEach(cleanup);
+beforeEach(() => {
+  localStorage.clear();
+  HTMLCanvasElement.prototype.getContext = () => null; // jsdom n'implemente pas canvas
+  // Jamais de reseau reel : l'API est injoignable, le snapshot prend le relais.
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+  window.matchMedia = vi.fn().mockImplementation((q) => ({
+    matches: q.includes('reduce'),
+    media: q,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const renderAt = (path) =>
   render(
@@ -16,30 +31,85 @@ const renderAt = (path) =>
     </MemoryRouter>,
   );
 
-describe('App', () => {
-  it('renders the home route', () => {
-    renderAt('/');
-    expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.queryByText('404')).not.toBeInTheDocument();
+const ROUTES = [
+  ['/', 'BEN AMARA Mohamed'],
+  ['/about', 'À propos'],
+  ['/projects', 'Projets'],
+  ['/projects/al-amine', 'Al Amine'],
+  ['/contact', 'Contact'],
+  ['/page-inconnue', 'Page introuvable'],
+  ['/projects/slug-inconnu', 'Page introuvable'],
+];
+
+describe('App : routes', () => {
+  it.each(ROUTES)('%s rend un seul h1 et le Layout complet', async (path, title) => {
+    renderAt(path);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
-  it('shows the 404 page on an unknown route', () => {
-    renderAt('/does-not-exist');
-    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
-  });
-
-  it('routes /design to the lazy DesignDemo page', async () => {
-    window.matchMedia = vi.fn().mockImplementation((q) => ({
-      matches: q.includes('reduce'),
-      media: q,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+  it('/design : page lazy avec son propre cadre et un seul h1', async () => {
     renderAt('/design');
     expect(await screen.findByRole('heading', { level: 1, name: /Jetons, composants et mouvement/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+});
+
+describe('App : navigation et langue', () => {
+  it('la navigation change de page sans rechargement, marque la page courante et deplace le focus', async () => {
+    renderAt('/');
+    fireEvent.click(screen.getByRole('link', { name: 'Projets' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('main')).toHaveFocus();
   });
 
-  it('main.jsx loads the global stylesheet base.css', () => {
+  it('le lien parent reste courant sur le detail d un projet', async () => {
+    renderAt('/projects/al-amine');
+    await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
+    expect(screen.getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('la bascule EN traduit le cadre, le contenu et html lang sans changer de route', async () => {
+    renderAt('/about');
+    fireEvent.click(screen.getByRole('button', { name: /anglais/i }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+    expect(localStorage.getItem('lang')).toBe('en');
+  });
+
+  it('le detail projet suit la langue du titre (snapshot) et le lien d evitement cible main', async () => {
+    renderAt('/projects/smart-hand-iot');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Smart Hand IoT' })).toBeInTheDocument();
+    const skip = screen.getByRole('link', { name: 'Aller au contenu principal' });
+    expect(skip).toHaveAttribute('href', '#contenu');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'contenu');
+  });
+
+  it('les liens sociaux du pied de page ont noopener noreferrer et pointent vers les bons profils', async () => {
+    renderAt('/');
+    const footer = within_(screen.getByRole('contentinfo'));
+    expect(footer.href('GitHub')).toBe('https://github.com/Mohamedademm');
+    expect(footer.href('LinkedIn')).toBe('https://www.linkedin.com/in/mohamed-adem-20mt047147');
+    expect(footer.href('Instagram')).toBe('https://www.instagram.com/adem.mohamed0');
+    for (const a of screen.getByRole('contentinfo').querySelectorAll('a')) {
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+  });
+});
+
+function within_(el) {
+  return { href: (label) => [...el.querySelectorAll('a')].find((a) => a.textContent.startsWith(label))?.getAttribute('href') };
+}
+
+describe('main.jsx', () => {
+  it('charge la feuille de style globale base.css', () => {
     const main = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'main.jsx'), 'utf8');
     expect(main).toContain("import './styles/base.css'");
   });

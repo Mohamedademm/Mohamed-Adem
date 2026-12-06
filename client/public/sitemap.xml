@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.invalid/</loc></url>
+  <url><loc>https://example.invalid/about</loc></url>
+  <url><loc>https://example.invalid/projects</loc></url>
+  <url><loc>https://example.invalid/contact</loc></url>
+  <url><loc>https://example.invalid/projects/smart-hand-iot</loc></url>
+  <url><loc>https://example.invalid/projects/cafe-arabesque</loc></url>
+  <url><loc>https://example.invalid/projects/al-amine</loc></url>
+  <url><loc>https://example.invalid/projects/boutiqueki</loc></url>
+  <url><loc>https://example.invalid/projects/edumaster</loc></url>
+  <url><loc>https://example.invalid/projects/draxlmaier</loc></url>
+  <url><loc>https://example.invalid/projects/pfe-annexes-qr</loc></url>
+  <url><loc>https://example.invalid/projects/gestion-logistique</loc></url>
+  <url><loc>https://example.invalid/projects/mobile-evenements</loc></url>
+</urlset>

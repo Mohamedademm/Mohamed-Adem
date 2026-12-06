@@ -1,0 +1,28 @@
+// Namespace "about" (proprietaire : T4.2). "provisional.*" = texte provisoire declare dans content/provisional.js.
+export default {
+  title: 'À propos',
+  intro:
+    'Je suis développeur full stack MERN : MongoDB, Express, React, Next.js et Node.js. Je travaille en JavaScript, PHP et Go, et je m’intéresse aux sites web comme aux applications mobiles.',
+  'provisional.bio': 'Texte provisoire : la biographie sera ajoutée prochainement.',
+  'provisional.photo': 'Emplacement réservé à la photo de profil.',
+  'provisional.education': 'Texte provisoire : la formation sera détaillée prochainement.',
+  'provisional.experience': 'Texte provisoire : les expériences seront détaillées prochainement.',
+  'provisional.journey': 'Texte provisoire : le parcours sera présenté prochainement.',
+  'provisional.cv': 'Le CV sera disponible au téléchargement prochainement.',
+  'photo.label': 'Photo de profil (emplacement réservé)',
+  'skills.title': 'Compétences',
+  'skills.lead': 'Les technologies citées dans mon profil et utilisées dans mes projets, par domaine.',
+  'skills.front': 'Front-end',
+  'skills.back': 'Back-end',
+  'skills.data': 'Bases de données',
+  'skills.tools': 'Outils',
+  'skills.mobile': 'Mobile et IoT',
+  'journey.title': 'Parcours',
+  'journey.lead': 'Formation, expériences et fil de mon histoire : ces blocs seront complétés.',
+  'journey.education': 'Formation',
+  'journey.experience': 'Expériences',
+  'journey.journey': 'Mon fil conducteur',
+  'cv.title': 'CV',
+  'cta.contact': 'Me contacter',
+  'cta.projects': 'Voir mes projets',
+};
