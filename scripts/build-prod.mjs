@@ -1,12 +1,14 @@
 // Build de production : `npm run build:prod`. Echoue (code 1) si une condition de publication manque.
 //  1. VITE_SITE_URL obligatoire (https, pas example.invalid) ; 2. registre provisoire vide (sauf ALLOW_PROVISIONAL=1) ;
-//  3. regenere sitemap/robots ; 4. build client ; 5. aucun 'example.invalid' dans dist.
+//  3. build client ; 4. ecrit sitemap/robots avec l'hote reel DANS client/dist (aucun fichier suivi modifie) ;
+//  5. aucun 'example.invalid' dans dist.
 // `npm run build` reste le build dev/CI (hote factice tolere).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL, URL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
+import { writeSeoFiles } from './gen-sitemap.mjs';
 import { PROVISIONAL } from '../client/src/content/provisional.js';
 
 export const FORBIDDEN_HOST = 'example.invalid';
@@ -59,8 +61,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!prov.ok) fail(prov.error);
   const root = fileURLToPath(new URL('../', import.meta.url));
   const env = { VITE_SITE_URL: url.base };
-  run([join(root, 'scripts/gen-sitemap.mjs')], env);
   run([join(root, 'node_modules/vite/bin/vite.js'), 'build', join(root, 'client')], env);
+  writeSeoFiles(join(root, 'client/dist'), url.base);
   const hits = scanForbidden(join(root, 'client/dist'));
   if (hits.length) fail(`${FORBIDDEN_HOST} present dans dist : ${hits.join(', ')}`);
   process.stdout.write(`build:prod OK (${url.base})\n`);

@@ -27,7 +27,7 @@ cp .env.example .env   # puis adapter les valeurs factices (jamais de secret com
 - `VITE_SITE_URL` est absent, non https, invalide ou `example.invalid` ;
 - le registre `client/src/content/provisional.js` contient encore des entrees (contournement : `ALLOW_PROVISIONAL=1`) ;
 - `example.invalid` apparait dans `client/dist` apres le build.
-Il regenere `client/public/sitemap.xml` et `robots.txt` (`scripts/gen-sitemap.mjs`) avec l'URL fournie, puis lance le build Vite.
+Il lance le build Vite puis ecrit `sitemap.xml` et `robots.txt` avec l'URL fournie directement dans `client/dist` (`writeSeoFiles` de `scripts/gen-sitemap.mjs`) : aucun fichier suivi par git n'est modifie (`client/public` garde les placeholders, utilises par `npm run build`/CI).
 Le fichier `.env` n'est pas lu : passer la variable dans l'environnement. Pas de `hreflang` tant que la langue n'est pas dans l'URL (phase 6).
 
 Verification : `GET http://localhost:4000/api/health` renvoie `{"status":"ok"}`.

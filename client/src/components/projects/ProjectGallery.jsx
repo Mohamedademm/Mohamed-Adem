@@ -1,4 +1,5 @@
 import { ImageOff } from 'lucide-react';
+import { safeHttpUrl } from '../../content/safeUrl.js';
 import Provisional from '../../content/Provisional.jsx';
 import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
@@ -7,7 +8,7 @@ import { useT } from '../../i18n/useT.js';
 export default function ProjectGallery({ media = [] }) {
   const { lang } = useI18n();
   const t = useT('projects');
-  const items = media.filter((m) => m?.src && m.alt?.[lang]);
+  const items = media.map((m) => ({ ...m, src: safeHttpUrl(m?.src) })).filter((m) => m.src && m.alt?.[lang]);
   return (
     <section aria-labelledby="gallery-title" className="mt-10">
       <h2 id="gallery-title" className="mb-4 font-display text-xl font-bold">

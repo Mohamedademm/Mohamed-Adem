@@ -141,8 +141,8 @@ describe('liens externes : http(s) uniquement (API et snapshot)', () => {
     const list = await getProjects();
     for (const p of list) {
       const raw = snapshot.find((s) => s.slug === p.slug);
-      expect(p.repos ?? []).toEqual(raw.repos ?? []);
-      expect(p.demo?.url).toBe(raw.demo?.url);
+      expect(p.repos ?? []).toEqual((raw.repos ?? []).map((u) => new URL(u).href));
+      expect(p.demo?.url).toBe(raw.demo?.url ? new URL(raw.demo.url).href : undefined);
     }
   });
 });

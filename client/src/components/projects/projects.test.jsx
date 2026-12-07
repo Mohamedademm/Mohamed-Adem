@@ -140,7 +140,7 @@ describe('page detail', () => {
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     const demo = screen.getByRole('link', { name: /Voir la démo en ligne/ });
     const repo = screen.getByRole('link', { name: /Code source sur GitHub/ });
-    expect(demo).toHaveAttribute('href', 'https://al-amin-nine.vercel.app');
+    expect(demo).toHaveAttribute('href', 'https://al-amin-nine.vercel.app/');
     expect(repo).toHaveAttribute('href', 'https://github.com/Mohamedademm/AL_amin');
     for (const a of [demo, repo]) {
       expect(a).toHaveAttribute('target', '_blank');

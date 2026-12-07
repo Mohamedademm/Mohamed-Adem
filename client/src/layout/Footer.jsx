@@ -1,5 +1,6 @@
 import { PROFILE } from '../content/profile.js';
 import { useT } from '../i18n/useT.js';
+import { safeHttpUrl } from '../content/safeUrl.js';
 
 export default function Footer() {
   const t = useT('common');
@@ -10,10 +11,10 @@ export default function Footer() {
           <span className="font-display font-bold text-text">{PROFILE.name}</span> · {t('footer.tagline')}
         </p>
         <ul aria-label={t('footer.social')} className="m-0 flex list-none flex-wrap gap-2 p-0">
-          {PROFILE.social.map((s) => (
+          {PROFILE.social.filter((s) => safeHttpUrl(s.url)).map((s) => (
             <li key={s.id}>
               <a
-                href={s.url}
+                href={safeHttpUrl(s.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-touch items-center rounded-md px-3 text-sm text-text underline-offset-4 hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"

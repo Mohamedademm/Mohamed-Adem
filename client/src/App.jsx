@@ -16,12 +16,21 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 // donc absente du build de production). Elle porte son propre cadre : hors de <Layout>.
 const DesignDemo = import.meta.env.DEV ? lazy(() => import('./pages/DesignDemo.jsx')) : null;
 
-/** Attente de chunk : zone de statut annoncee aux lecteurs d'ecran (pas de <main> : Layout fournit le sien). */
+/**
+ * Attente de chunk : zone de statut annoncee aux lecteurs d'ecran (pas de <main> : Layout fournit le sien).
+ * Squelette sans hauteur arbitraire ; tant qu'il est affiche, base.css masque le pied de page (il garde sa
+ * place mais n'est pas visible : il n'est donc pas deplace sous les yeux quand le contenu arrive).
+ */
 function PageFallback() {
   const t = useT('common');
   return (
-    <div role="status" aria-busy="true" className="min-h-[50vh] p-8 text-muted">
+    <div role="status" aria-busy="true" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <span className="sr-only">{t('loading')}</span>
+      <div aria-hidden="true" className="flex flex-col gap-4">
+        <div className="h-10 w-2/3 animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+        <div className="h-4 w-full max-w-prose animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+        <div className="h-4 w-5/6 max-w-prose animate-pulse rounded-md bg-surface motion-reduce:animate-none" />
+      </div>
     </div>
   );
 }

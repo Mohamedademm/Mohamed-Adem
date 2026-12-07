@@ -1,7 +1,8 @@
 // Genere client/public/sitemap.xml et client/public/robots.txt depuis le seed serveur (source de verite).
 // Usage : VITE_SITE_URL=https://exemple.tld node scripts/gen-sitemap.mjs   (aucun acces reseau)
 // Sans VITE_SITE_URL : hote factice https://example.invalid (provisoire : a fournir par Mohamed).
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL, URL } from 'node:url';
 import process from 'node:process';
 import { projectsSeed } from '../server/src/seed/projects.seed.js';
@@ -24,11 +25,18 @@ export function buildSitemap(slugs, base) {
 
 export const buildRobots = (base) => `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
 
+/** Ecrit sitemap.xml et robots.txt dans dir (cree si besoin). Retourne le nombre d'URLs. */
+export function writeSeoFiles(dir, base) {
+  const slugs = [...projectsSeed].sort((a, b) => a.order - b.order).map((p) => p.slug);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'sitemap.xml'), buildSitemap(slugs, base), 'utf8');
+  writeFileSync(join(dir, 'robots.txt'), buildRobots(base), 'utf8');
+  return STATIC_PATHS.length + slugs.length;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const base = resolveBase(process.env.VITE_SITE_URL);
-  const slugs = [...projectsSeed].sort((a, b) => a.order - b.order).map((p) => p.slug);
-  const dir = fileURLToPath(new URL('../client/public/', import.meta.url));
-  writeFileSync(`${dir}sitemap.xml`, buildSitemap(slugs, base), 'utf8');
-  writeFileSync(`${dir}robots.txt`, buildRobots(base), 'utf8');
-  process.stdout.write(`sitemap: ${STATIC_PATHS.length + slugs.length} URLs (${base})\n`);
+  const n = writeSeoFiles(fileURLToPath(new URL('../client/public/', import.meta.url)), base);
+  process.stdout.write(`sitemap: ${n} URLs (${base})
+`);
 }

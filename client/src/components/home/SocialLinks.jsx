@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { PROFILE } from '../../content/profile.js';
+import { safeHttpUrl } from '../../content/safeUrl.js';
 import { useT } from '../../i18n/useT.js';
 import Section from '../ui/Section.jsx';
 
@@ -7,10 +8,10 @@ import Section from '../ui/Section.jsx';
 export function SocialLinkList({ newTabLabel, className = 'flex-wrap', ...rest }) {
   return (
     <ul {...rest} className={`m-0 flex list-none gap-3 p-0 ${className}`}>
-      {PROFILE.social.map((s) => (
+      {PROFILE.social.filter((s) => safeHttpUrl(s.url)).map((s) => (
         <li key={s.id}>
           <a
-            href={s.url}
+            href={safeHttpUrl(s.url)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-touch items-center justify-between gap-2 rounded-md border border-border bg-surface px-5 font-semibold text-text transition-colors duration-fast ease-out hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

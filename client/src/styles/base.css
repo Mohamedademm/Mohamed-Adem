@@ -76,4 +76,10 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Pendant l'attente d'un chunk de page (fallback aria-busy), le pied de page garde sa place mais est masque :
+     il n'est pas deplace sous les yeux quand le contenu arrive (CLS). */
+  main:has([aria-busy='true']) + footer {
+    visibility: hidden;
+  }
 }
