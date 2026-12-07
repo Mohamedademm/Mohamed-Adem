@@ -11,7 +11,7 @@ export default function Intro() {
     .join('');
   return (
     <section aria-labelledby="about-title" className="mx-auto w-full max-w-6xl px-4 pb-8 pt-16 sm:px-6 sm:pt-20">
-      <h1 id="about-title" className="m-0 mb-8 font-display text-[clamp(2.5rem,8vw,5rem)] font-bold leading-none">
+      <h1 id="about-title" className="page-title mb-8">
         {t('title')}
       </h1>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[14rem_1fr] md:items-start">

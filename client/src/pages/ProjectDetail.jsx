@@ -8,6 +8,7 @@ import ExternalLink from '../components/projects/ExternalLink.jsx';
 import ProjectGallery from '../components/projects/ProjectGallery.jsx';
 import ProjectNeighbors from '../components/projects/ProjectNeighbors.jsx';
 import { StatusTag, hasLiveDemo } from '../components/projects/ProjectCard.jsx';
+import { safeHttpUrl } from '../content/safeUrl.js';
 import Provisional from '../content/Provisional.jsx';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import Seo from '../seo/Seo.jsx';
@@ -55,7 +56,9 @@ export default function ProjectDetail() {
 
       {project ? (
         <Seo {...projectMeta(project, lang)} path={`/projects/${project.slug}`} jsonLd={[projectLd(project, lang)]} />
-      ) : null}
+      ) : (
+        <Seo route="projects" path="/projects" noindex />
+      )}
       <h1 className="mb-4 font-display text-4xl font-bold">{project ? project.title[lang] : t('detail.loading')}</h1>
 
       {project ? (
@@ -94,12 +97,12 @@ export default function ProjectDetail() {
             </h2>
             <div className="flex flex-wrap items-center gap-4">
               {hasLiveDemo(project) ? (
-                <Button href={project.demo.url} target="_blank" rel="noopener noreferrer">
+                <Button href={safeHttpUrl(project.demo.url)} target="_blank" rel="noopener noreferrer">
                   {t('detail.demo')}
                   <span className="sr-only"> {tc('footer.newTab')}</span>
                 </Button>
               ) : null}
-              {(project.repos ?? []).map((url) => (
+              {(project.repos ?? []).map(safeHttpUrl).filter(Boolean).map((url) => (
                 <ExternalLink key={url} href={url}>
                   {t('detail.repo')}
                 </ExternalLink>

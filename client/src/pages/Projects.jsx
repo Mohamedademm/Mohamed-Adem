@@ -38,7 +38,7 @@ export default function Projects() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <Seo route="projects" path="/projects" />
-      <h1 className="mb-2 font-display text-4xl font-bold">{t('title')}</h1>
+      <h1 className="page-title">{t('title')}</h1>
       <p className="mb-8 max-w-prose text-muted">{t('intro')}</p>
 
       {projects === null ? (

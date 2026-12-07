@@ -3,7 +3,7 @@ export default {
   title: 'BEN AMARA Mohamed',
   lead: 'MERN full stack developer',
   tagline: 'From server to interface, I build websites and applications.',
-  'provisional.intro': 'Placeholder text: the personal introduction will be added soon.',
+  'provisional.intro': 'The personal introduction will be added soon.',
   'cta.projects': 'See my projects',
   'cta.contact': 'Get in touch',
   'stack.label': 'Main technologies',

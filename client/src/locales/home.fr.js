@@ -3,7 +3,7 @@ export default {
   title: 'BEN AMARA Mohamed',
   lead: 'Développeur full stack MERN',
   tagline: 'Du serveur à l’interface, je conçois des sites web et des applications.',
-  'provisional.intro': 'Texte provisoire : la présentation personnelle sera ajoutée prochainement.',
+  'provisional.intro': 'La présentation personnelle sera ajoutée prochainement.',
   'cta.projects': 'Voir mes projets',
   'cta.contact': 'Me contacter',
   'stack.label': 'Technologies principales',

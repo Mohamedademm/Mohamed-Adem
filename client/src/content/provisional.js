@@ -13,6 +13,7 @@ export const PROVISIONAL = Object.freeze([
   { id: 'about.journey', page: 'about', needs: 'Parcours : fil de ton histoire professionnelle.' },
   { id: 'about.cv', page: 'about', needs: 'Fichier CV (PDF) a telecharger.' },
   { id: 'projects.screenshots', page: 'projects', needs: "Captures d'ecran et/ou demos des projets." },
+  { id: 'projects.placeholder', page: 'projects', needs: 'Remplacer les emplacements de visuels par les vraies captures (galerie des projets).' },
   { id: 'projects.toConfirm', page: 'projects', needs: 'Relire et confirmer les textes des projets marques toConfirm dans le seed.' },
   { id: 'contact.email', page: 'contact', needs: 'Adresse e-mail publique de contact.' },
 ]);

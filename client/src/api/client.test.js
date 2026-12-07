@@ -112,3 +112,37 @@ describe('getProject', () => {
     expect(fetchFn.mock.calls[0][0]).toBe('/api/projects/..%2Fetc');
   });
 });
+
+describe('liens externes : http(s) uniquement (API et snapshot)', () => {
+  const evil = {
+    ...apiProject,
+    demo: { type: 'live', url: 'javascript:alert(1)' },
+    repos: ['javascript:alert(1)', 'data:text/html,x', 'https://github.com/Mohamedademm/ok'],
+  };
+
+  it('getProjects : une demo/un depot javascript: ou data: venant de l API est ecarte', async () => {
+    stubFetch(async () => okJson({ items: [evil] }));
+    const [p] = await getProjects();
+    expect(p.demo.url).toBeUndefined();
+    expect(p.repos).toEqual(['https://github.com/Mohamedademm/ok']);
+  });
+
+  it('getProject : meme filtrage sur le detail', async () => {
+    stubFetch(async () => okJson({ project: evil }));
+    const p = await getProject('from-api');
+    expect(p.demo.url).toBeUndefined();
+    expect(p.repos).toEqual(['https://github.com/Mohamedademm/ok']);
+  });
+
+  it('le snapshot ne contient que des liens http(s) et reste inchange apres filtrage', async () => {
+    stubFetch(async () => {
+      throw new TypeError('offline');
+    });
+    const list = await getProjects();
+    for (const p of list) {
+      const raw = snapshot.find((s) => s.slug === p.slug);
+      expect(p.repos ?? []).toEqual(raw.repos ?? []);
+      expect(p.demo?.url).toBe(raw.demo?.url);
+    }
+  });
+});

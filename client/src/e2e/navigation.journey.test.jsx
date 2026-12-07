@@ -53,7 +53,7 @@ describe('parcours navigation', () => {
 
   it('le lien de page courante suit la route, y compris sur un detail projet', async () => {
     renderAt('/projects/al-amine');
-    expect(await h1()).toHaveTextContent('Al Amine');
+    await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     expect(nav().getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
     expect(nav().getByRole('link', { name: 'Accueil' })).not.toHaveAttribute('aria-current');
   });

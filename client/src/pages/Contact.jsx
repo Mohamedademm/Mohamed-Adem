@@ -1,5 +1,5 @@
 import Provisional from '../content/Provisional.jsx';
-import { PROFILE } from '../content/profile.js';
+import { SocialLinkList } from '../components/home/SocialLinks.jsx';
 import { useT } from '../i18n/useT.js';
 import Seo from '../seo/Seo.jsx';
 import ContactForm from '../components/contact/ContactForm.jsx';
@@ -10,7 +10,7 @@ export default function Contact() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <Seo route="contact" path="/contact" />
-      <h1 className="mb-2 font-display text-4xl font-bold">{t('title')}</h1>
+      <h1 className="page-title">{t('title')}</h1>
       <p className="mb-8 max-w-prose text-muted">{t('intro')}</p>
       <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
         <GlassCard as="section" aria-labelledby="contact-form-title">
@@ -24,21 +24,7 @@ export default function Contact() {
             {t('social.heading')}
           </h2>
           <p className="mt-0">{t('social')}</p>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {PROFILE.social.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-touch items-center text-accent underline"
-                >
-                  {s.label}
-                  <span className="sr-only"> {t('social.newTab')}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <SocialLinkList newTabLabel={t('social.newTab')} className="flex-col items-stretch" />
           <p>
             {t('provisional.email')}
             <Provisional id="contact.email" />

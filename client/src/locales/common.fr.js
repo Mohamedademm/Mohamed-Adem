@@ -19,6 +19,7 @@ export default {
   'footer.social': 'Profils en ligne',
   'footer.newTab': '(s’ouvre dans un nouvel onglet)',
   'badge.provisional': 'À compléter',
+  'badge.prefix': 'Texte provisoire : ',
   'notFound.code': '404',
   'notFound.title': 'Page introuvable',
   'notFound.text': 'Cette page n’existe pas ou a été déplacée.',

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import NavButton from '../components/home/NavButton.jsx';
 import { useT } from '../i18n/useT.js';
 import Seo from '../seo/Seo.jsx';
 
@@ -11,11 +11,9 @@ export default function NotFound() {
       <p className="m-0 font-display text-6xl font-bold text-accent" aria-hidden="true">
         {t('notFound.code')}
       </p>
-      <h1 className="mb-2 font-display text-4xl font-bold">{t('notFound.title')}</h1>
+      <h1 className="page-title">{t('notFound.title')}</h1>
       <p className="mb-4 text-muted">{t('notFound.text')}</p>
-      <Link to="/" className="text-accent underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
-        {t('notFound.home')}
-      </Link>
+      <NavButton href="/">{t('notFound.home')}</NavButton>
     </div>
   );
 }

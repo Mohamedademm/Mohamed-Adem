@@ -7,7 +7,7 @@ import { siteUrl } from './site.js';
 const OG_LOCALE = { fr: 'fr_FR', en: 'en_US' };
 const MARK = 'data-seo';
 
-/** <head> gere a la main (aucune dependance) : titre, description, robots, canonical, hreflang, Open Graph, JSON-LD.
+/** <head> gere a la main (aucune dependance) : titre, description, robots, canonical, Open Graph, JSON-LD.
  *  route = cle de META ; title/description la surchargent (pages projet). path = chemin sans query (canonical). */
 export default function Seo({ route, title, description, path = '/', noindex = false, jsonLd = [] }) {
   const { lang } = useI18n();
@@ -31,6 +31,8 @@ export default function Seo({ route, title, description, path = '/', noindex = f
       added.push(el);
       return el;
     };
+    // Les balises par defaut de index.html (lisibles sans JS) cedent la place a celles de la route.
+    document.head.querySelectorAll('[data-seo-default]').forEach((el) => el.remove());
     const prevTitle = document.title;
     document.title = finalTitle;
     const m = (name, content) => add('meta', { name, content });
@@ -38,7 +40,7 @@ export default function Seo({ route, title, description, path = '/', noindex = f
 
     m('description', finalDesc);
     m('robots', noindex ? 'noindex, follow' : 'index, follow');
-    og('og:type', route === 'home' ? 'profile' : 'website');
+    og('og:type', 'website');
     og('og:site_name', 'BEN AMARA Mohamed');
     og('og:title', finalTitle);
     og('og:description', finalDesc);
@@ -47,8 +49,7 @@ export default function Seo({ route, title, description, path = '/', noindex = f
     if (url && !noindex) {
       add('link', { rel: 'canonical', href: url });
       og('og:url', url);
-      // La langue n'est pas encore adressable par l'URL : les alternates pointent la meme URL (voir rapport).
-      for (const l of ['fr', 'en', 'x-default']) add('link', { rel: 'alternate', hreflang: l, href: url });
+      // Pas de hreflang : la langue n'est pas dans l'URL (decision reportee phase 6 : URLs par langue + prerendu).
     }
     if (ldKey !== '[]') {
       const script = add('script', { type: 'application/ld+json' });

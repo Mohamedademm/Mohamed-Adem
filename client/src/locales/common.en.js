@@ -19,6 +19,7 @@ export default {
   'footer.social': 'Online profiles',
   'footer.newTab': '(opens in a new tab)',
   'badge.provisional': 'To complete',
+  'badge.prefix': 'Placeholder text: ',
   'notFound.code': '404',
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has been moved.',

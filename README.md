@@ -19,7 +19,16 @@ cp .env.example .env   # puis adapter les valeurs factices (jamais de secret com
 | `npm run dev` | Vite (5173) + API (4000), proxy `/api` |
 | `npm run lint` | ESLint 9 (flat config) |
 | `npm test` | Vitest (client et serveur) |
-| `npm run build` | Build de production du client |
+| `npm run build` | Build du client pour dev/CI (hote factice `example.invalid` tolere) |
+| `npm run build:prod` | Build de publication (voir ci-dessous) |
+
+### build:prod
+`VITE_SITE_URL=https://mon-domaine.tld npm run build:prod` echoue (code 1) si :
+- `VITE_SITE_URL` est absent, non https, invalide ou `example.invalid` ;
+- le registre `client/src/content/provisional.js` contient encore des entrees (contournement : `ALLOW_PROVISIONAL=1`) ;
+- `example.invalid` apparait dans `client/dist` apres le build.
+Il regenere `client/public/sitemap.xml` et `robots.txt` (`scripts/gen-sitemap.mjs`) avec l'URL fournie, puis lance le build Vite.
+Le fichier `.env` n'est pas lu : passer la variable dans l'environnement. Pas de `hreflang` tant que la langue n'est pas dans l'URL (phase 6).
 
 Verification : `GET http://localhost:4000/api/health` renvoie `{"status":"ok"}`.
 

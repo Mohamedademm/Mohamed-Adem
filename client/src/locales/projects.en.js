@@ -20,7 +20,7 @@ export default {
   'detail.demo': 'View the live demo',
   'detail.repo': 'Source code on GitHub',
   'detail.gallery': 'Gallery',
-  'detail.placeholder': 'Screenshot coming soon',
+  'provisional.placeholder': 'Screenshot coming soon',
   'detail.neighbors': 'Other projects',
   'detail.prev': 'Previous project',
   'detail.next': 'Next project',

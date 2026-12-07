@@ -10,7 +10,11 @@ export function useT(namespace) {
       const messages = CATALOG[lang]?.[namespace];
       if (!NAMESPACES.includes(namespace) || !messages) throw new Error(`Namespace i18n inconnu : "${namespace}"`);
       const value = messages[key];
-      if (typeof value === 'string') return value;
+      if (typeof value === 'string') {
+        // Texte provisoire : le prefixe "Texte provisoire :" n'existe qu'en developpement (jamais visible en production).
+        if (import.meta.env.DEV && key.startsWith('provisional.')) return `${CATALOG[lang].common['badge.prefix']}${value}`;
+        return value;
+      }
       const msg = `Cle i18n manquante : ${namespace}.${key} (${lang})`;
       if (import.meta.env.MODE === 'test') throw new Error(msg);
       if (import.meta.env.DEV) console.error(msg);

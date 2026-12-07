@@ -1,0 +1,67 @@
+// Build de production : `npm run build:prod`. Echoue (code 1) si une condition de publication manque.
+//  1. VITE_SITE_URL obligatoire (https, pas example.invalid) ; 2. registre provisoire vide (sauf ALLOW_PROVISIONAL=1) ;
+//  3. regenere sitemap/robots ; 4. build client ; 5. aucun 'example.invalid' dans dist.
+// `npm run build` reste le build dev/CI (hote factice tolere).
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL, URL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import process from 'node:process';
+import { PROVISIONAL } from '../client/src/content/provisional.js';
+
+export const FORBIDDEN_HOST = 'example.invalid';
+
+/** Retourne { ok, base?, error? } : https obligatoire, hote reel. */
+export function checkSiteUrl(raw) {
+  const v = String(raw ?? '').trim().replace(/\/+$/, '');
+  if (!v) return { ok: false, error: 'VITE_SITE_URL est obligatoire pour build:prod.' };
+  let u;
+  try { u = new URL(v); } catch { return { ok: false, error: 'VITE_SITE_URL n est pas une URL valide.' }; }
+  if (u.protocol !== 'https:') return { ok: false, error: 'VITE_SITE_URL doit etre en https.' };
+  if (u.hostname === FORBIDDEN_HOST || u.hostname.endsWith(`.${FORBIDDEN_HOST}`)) return { ok: false, error: `VITE_SITE_URL ne doit pas etre ${FORBIDDEN_HOST}.` };
+  return { ok: true, base: v };
+}
+
+/** Echoue tant que le registre contient des entrees, sauf ALLOW_PROVISIONAL=1. */
+export function checkProvisional(entries, allow) {
+  if (entries.length === 0 || allow === '1') return { ok: true };
+  return { ok: false, error: `${entries.length} contenu(s) provisoire(s) restent (${entries.map((e) => e.id).join(', ')}). ALLOW_PROVISIONAL=1 pour passer outre.` };
+}
+
+/** Liste les fichiers de dir dont le contenu contient FORBIDDEN_HOST. */
+export function scanForbidden(dir) {
+  const hits = [];
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (readFileSync(p).includes(FORBIDDEN_HOST)) hits.push(p);
+    }
+  };
+  walk(dir);
+  return hits;
+}
+
+function fail(msg) {
+  process.stderr.write(`build:prod ECHEC : ${msg}\n`);
+  process.exit(1);
+}
+
+function run(args, env) {
+  const r = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env, ...env } });
+  if (r.status !== 0) fail(`commande en echec : node ${args.join(' ')}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const url = checkSiteUrl(process.env.VITE_SITE_URL);
+  if (!url.ok) fail(url.error);
+  const prov = checkProvisional(PROVISIONAL, process.env.ALLOW_PROVISIONAL);
+  if (!prov.ok) fail(prov.error);
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const env = { VITE_SITE_URL: url.base };
+  run([join(root, 'scripts/gen-sitemap.mjs')], env);
+  run([join(root, 'node_modules/vite/bin/vite.js'), 'build', join(root, 'client')], env);
+  const hits = scanForbidden(join(root, 'client/dist'));
+  if (hits.length) fail(`${FORBIDDEN_HOST} present dans dist : ${hits.join(', ')}`);
+  process.stdout.write(`build:prod OK (${url.base})\n`);
+}

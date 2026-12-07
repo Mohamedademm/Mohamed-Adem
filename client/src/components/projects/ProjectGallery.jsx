@@ -31,7 +31,10 @@ export default function ProjectGallery({ media = [] }) {
                 className="flex aspect-video flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-surface p-4 text-center text-muted"
               >
                 <ImageOff aria-hidden="true" size={28} />
-                <span>{t('detail.placeholder')}</span>
+                <span>
+                  {t('provisional.placeholder')}
+                  <Provisional id="projects.placeholder" />
+                </span>
               </li>
             ))}
           </ul>

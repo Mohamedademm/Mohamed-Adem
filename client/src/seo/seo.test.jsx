@@ -59,11 +59,12 @@ describe('Seo : meta par route', () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it('hreflang present sur chaque route indexable, canonical sans query', async () => {
+  it('aucun hreflang (langue absente de l URL), og:type website, canonical sans query', async () => {
     for (const r of ROUTES.filter((p) => p !== '/zzz-inconnue')) {
       await visit(r);
-      const langs = head('link[rel="alternate"][hreflang]').map((l) => l.getAttribute('hreflang'));
-      expect(langs.sort(), r).toEqual(['en', 'fr', 'x-default']);
+      expect(head('link[rel="alternate"]'), r).toHaveLength(0);
+      expect(head('meta[property="og:type"]'), r).toHaveLength(1);
+      expect(head('meta[property="og:type"]')[0].getAttribute('content'), r).toBe('website');
       expect(head('link[rel="canonical"]'), r).toHaveLength(1);
       expect(head('link[rel="canonical"]')[0].getAttribute('href')).toBe(`${BASE}${r}`);
       expect(head('meta[name="description"]')[0].getAttribute('content').length).toBeGreaterThan(20);
@@ -86,7 +87,7 @@ describe('Seo : meta par route', () => {
     expect(robotsContent()).toMatch(/^index/);
   });
 
-  it('sans VITE_SITE_URL : aucun canonical ni hreflang (pas de faux)', async () => {
+  it('sans VITE_SITE_URL : aucun canonical (pas de faux)', async () => {
     vi.stubEnv('VITE_SITE_URL', '');
     await visit('/about');
     expect(head('link[rel="canonical"]')).toHaveLength(0);

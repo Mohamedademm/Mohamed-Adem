@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, CircleDashed } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import Tag from '../ui/Tag.jsx';
+import { safeHttpUrl } from '../../content/safeUrl.js';
 import Provisional from '../../content/Provisional.jsx';
 import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
 
-export const hasLiveDemo = (p) => p.demo?.type === 'live' && typeof p.demo.url === 'string' && p.demo.url.length > 0;
+export const hasLiveDemo = (p) => p.demo?.type === 'live' && safeHttpUrl(p.demo.url) !== null;
 
 /** Statut = fait connu du seed : demo en ligne ou non (couleur + icone + texte). */
 export function StatusTag({ project }) {
