@@ -51,7 +51,7 @@ export function createAuthController(env, { throttle = createAccountThrottle() }
         passOk = false;
       }
       if (!(emailOk && passOk)) {
-        throttle.fail(email);
+        throttle.fail(email, req.ip);
         return invalid(res);
       }
       throttle.success(email, req.ip);

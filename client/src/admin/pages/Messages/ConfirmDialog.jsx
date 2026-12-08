@@ -8,7 +8,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * focus piege dans le dialogue, Echap = annuler, focus restitue a l'element declencheur a la fermeture.
  * Reutilise tel quel par la gestion des projets.
  */
-export default function ConfirmDialog({ title, body, confirmLabel, cancelLabel, busy = false, onConfirm, onCancel }) {
+export default function ConfirmDialog({ title, body, confirmLabel, cancelLabel, busy = false, error = null, onConfirm, onCancel }) {
   const titleId = useId();
   const bodyId = useId();
   const ref = useRef(null);
@@ -71,7 +71,17 @@ export default function ConfirmDialog({ title, body, confirmLabel, cancelLabel, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" data-testid="dialog-backdrop">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
+      data-testid="dialog-backdrop"
+      // Un clic sur le fond ne doit pas faire perdre le focus (sinon Echap n'atteindrait plus le dialogue).
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+          ref.current?.focus();
+        }
+      }}
+    >
       <div
         ref={ref}
         role="alertdialog"
@@ -80,7 +90,7 @@ export default function ConfirmDialog({ title, body, confirmLabel, cancelLabel, 
         aria-describedby={bodyId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-lg border border-border bg-bg-elevated p-6 shadow-md outline-none"
+        className="my-auto w-full max-w-md rounded-lg border border-border bg-bg-elevated p-6 shadow-md outline-none"
       >
         <h2 id={titleId} className="font-display text-xl font-semibold">
           {title}
@@ -88,6 +98,12 @@ export default function ConfirmDialog({ title, body, confirmLabel, cancelLabel, 
         <p id={bodyId} className="mt-2 text-muted">
           {body}
         </p>
+        {error ? (
+          <p role="alert" className="mt-4 rounded-md border border-danger px-3 py-2 text-danger">
+            <span aria-hidden="true">! </span>
+            {error}
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={busy} data-cancel>
             {cancelLabel}

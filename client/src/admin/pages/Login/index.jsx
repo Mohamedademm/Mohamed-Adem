@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button.jsx';
 import GlassCard from '../../../components/ui/GlassCard.jsx';
@@ -25,6 +25,13 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // Region live montee VIDE puis remplie apres le montage : c'est l'insertion du texte qui est annoncee.
+  const showExpired = expired && !error && missing.length === 0;
+  const [expiredText, setExpiredText] = useState('');
+  useEffect(() => {
+    setExpiredText(showExpired ? t('common.sessionExpired') : '');
+  }, [showExpired, t]);
 
   if (status === 'authenticated') return <Navigate to="/admin" replace />;
 
@@ -61,12 +68,14 @@ export default function Login() {
           {t('login.title')}
         </h1>
         {/* Region live toujours presente : l'erreur y est annoncee a l'apparition du texte. */}
-        {expired && !error && missing.length === 0 ? (
-          <p role="status" className="mt-4 rounded-md border border-border bg-surface px-3 py-2">
-            <span aria-hidden="true">i </span>
-            {t('common.sessionExpired')}
-          </p>
-        ) : null}
+        <p role="status" className={expiredText ? 'mt-4 rounded-md border border-border bg-surface px-3 py-2' : 'm-0'}>
+          {expiredText ? (
+            <>
+              <span aria-hidden="true">i </span>
+              {expiredText}
+            </>
+          ) : null}
+        </p>
         <div ref={summaryRef} tabIndex={-1} id={errorId} role="alert" aria-live="assertive" className="mt-4 outline-none empty:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
           {missing.length > 0 ? (
             <div className="rounded-md border border-danger px-3 py-2">

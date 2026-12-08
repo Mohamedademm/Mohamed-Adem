@@ -40,7 +40,8 @@ export default function ProjectList({ api = adminApi }) {
 
   const items = [...(data?.items ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.slug.localeCompare(b.slug));
 
-  const run = async (action, okMessage) => {
+  const [deleteProblem, setDeleteProblem] = useState('');
+  const run = async (action, okMessage, onFail = () => setProblem(t('projects.serverError'))) => {
     setBusy(true);
     setProblem('');
     setNotice('');
@@ -48,8 +49,10 @@ export default function ProjectList({ api = adminApi }) {
       await action();
       setNotice(okMessage);
       reload();
+      return true;
     } catch (err) {
-      if (!handleApiError(err)) setProblem(t('projects.serverError'));
+      if (!handleApiError(err)) onFail();
+      return false;
     } finally {
       setBusy(false);
     }
@@ -58,8 +61,9 @@ export default function ProjectList({ api = adminApi }) {
   const toggle = (p, field) => run(() => api.put(`/api/projects/${encodeURIComponent(p.slug)}`, { [field]: !p[field] }), t('projects.statusChanged'));
   const confirmDelete = async () => {
     const slug = toDelete.slug;
-    await run(() => api.del(`/api/projects/${encodeURIComponent(slug)}`), t('projects.statusChanged'));
-    setToDelete(null);
+    setDeleteProblem('');
+    const ok = await run(() => api.del(`/api/projects/${encodeURIComponent(slug)}`), t('projects.statusChanged'), () => setDeleteProblem(t('common.deleteError')));
+    if (ok) setToDelete(null);
   };
 
   return (
@@ -118,8 +122,12 @@ export default function ProjectList({ api = adminApi }) {
           confirmLabel={t('projects.confirm')}
           cancelLabel={t('projects.cancel')}
           busy={busy}
+          error={deleteProblem || null}
           onConfirm={confirmDelete}
-          onCancel={() => setToDelete(null)}
+          onCancel={() => {
+            setDeleteProblem('');
+            setToDelete(null);
+          }}
         />
       ) : null}
     </section>

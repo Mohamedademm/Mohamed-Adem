@@ -12,6 +12,7 @@ export default {
   'common.loading': 'Chargement…',
   'common.pending': 'Cette section n’est pas encore disponible.',
   'common.error': 'Une erreur est survenue. Réessayez.',
+  'common.deleteError': 'La suppression a échoué. Réessayez.',
   'common.errorNetwork': 'Le serveur est injoignable. Vérifiez votre connexion.',
   'common.retry': 'Réessayer',
   'common.empty': 'Aucun élément.',

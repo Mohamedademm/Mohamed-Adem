@@ -12,6 +12,7 @@ export default {
   'common.loading': 'Loading…',
   'common.pending': 'This section is not available yet.',
   'common.error': 'Something went wrong. Please try again.',
+  'common.deleteError': 'Deletion failed. Please try again.',
   'common.errorNetwork': 'The server is unreachable. Check your connection.',
   'common.retry': 'Try again',
   'common.empty': 'Nothing here.',

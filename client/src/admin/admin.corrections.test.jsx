@@ -77,7 +77,7 @@ describe('R2 : session expiree en cours d usage', () => {
     fillSome();
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    const status = await screen.findByRole('status');
+    const status = (await screen.findByText('Votre session a expiré. Reconnectez-vous.', { exact: false })).closest('[role="status"]');
     expect(status).toHaveTextContent('Votre session a expiré. Reconnectez-vous.');
     expect(screen.getByRole('heading', { name: 'Connexion' })).toBeInTheDocument();
 
@@ -106,7 +106,7 @@ describe('R2 : session expiree en cours d usage', () => {
     const api = { me: vi.fn().mockRejectedValue(e401()), login: vi.fn(), logout: vi.fn() };
     mount(api, '/admin/projects');
     await screen.findByRole('heading', { name: 'Connexion' });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Votre session a expiré/)).toBeNull();
   });
 });
 

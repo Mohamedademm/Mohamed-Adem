@@ -61,6 +61,7 @@ export default function Messages() {
   const [toDelete, setToDelete] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
   const headingRef = useRef(null);
   const { status, data, networkError, reload } = useAdminData(
     (signal) => adminApi.get(`/api/messages?page=${page}&limit=${PAGE_SIZE}`, { signal }),
@@ -81,14 +82,14 @@ export default function Messages() {
     if (status === 'ready' && page > pages) setPage(pages);
   }, [status, page, pages]);
 
-  const run = async (fn) => {
+  const run = async (fn, setError = setActionError) => {
     setBusy(true);
     setActionError(false);
     try {
       await fn();
       return true;
     } catch (err) {
-      if (!handleApiError(err)) setActionError(true);
+      if (!handleApiError(err)) setError(true);
       return false;
     } finally {
       setBusy(false);
@@ -102,9 +103,11 @@ export default function Messages() {
 
   const onConfirmDelete = async () => {
     const id = toDelete.id;
-    const ok = await run(() => adminApi.del(`/api/messages/${id}`));
-    setToDelete(null);
+    setDeleteError(false);
+    const ok = await run(() => adminApi.del(`/api/messages/${id}`), setDeleteError);
+    // Echec : le dialogue reste ouvert et porte le message (visible pres du bouton, meme a 360 px).
     if (ok) {
+      setToDelete(null);
       setSelectedId(null);
       reload();
     }
@@ -170,8 +173,12 @@ export default function Messages() {
           confirmLabel={t('common.delete')}
           cancelLabel={t('common.cancel')}
           busy={busy}
+          error={deleteError ? t('common.deleteError') : null}
           onConfirm={onConfirmDelete}
-          onCancel={() => setToDelete(null)}
+          onCancel={() => {
+            setDeleteError(false);
+            setToDelete(null);
+          }}
         />
       ) : null}
     </div>

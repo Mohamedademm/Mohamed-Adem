@@ -56,6 +56,7 @@ export default function ProjectForm({ api = adminApi, mode: modeProp }) {
   const [focusTick, setFocusTick] = useState(0);
   const bump = () => setFocusTick((n) => n + 1);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [deleteErr, setDeleteErr] = useState(false);
 
   useEffect(() => {
     if (mode !== 'edit') return undefined;
@@ -141,13 +142,13 @@ export default function ProjectForm({ api = adminApi, mode: modeProp }) {
   };
 
   const doDelete = async () => {
+    setDeleteErr(false);
     setSaving(true);
     try {
       await api.del(`/api/projects/${encodeURIComponent(slugParam)}`);
       navigate('/admin/projects', { replace: true });
     } catch (err) {
-      if (!handleApiError(err)) setServerMsg(t('projects.serverError'));
-      setConfirmDel(false);
+      if (!handleApiError(err)) setDeleteErr(true);
     } finally {
       setSaving(false);
     }
@@ -335,7 +336,7 @@ export default function ProjectForm({ api = adminApi, mode: modeProp }) {
       </div>
 
       {confirmDel ? (
-        <ConfirmDialog title={t('projects.deleteTitle')} body={t('projects.deleteBody')} confirmLabel={t('projects.confirm')} cancelLabel={t('projects.cancel')} busy={saving} onConfirm={doDelete} onCancel={() => setConfirmDel(false)} />
+        <ConfirmDialog title={t('projects.deleteTitle')} body={t('projects.deleteBody')} confirmLabel={t('projects.confirm')} cancelLabel={t('projects.cancel')} busy={saving} error={deleteErr ? t('common.deleteError') : null} onConfirm={doDelete} onCancel={() => { setDeleteErr(false); setConfirmDel(false); }} />
       ) : null}
     </div>
   );

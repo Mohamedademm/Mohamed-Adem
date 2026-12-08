@@ -82,17 +82,17 @@ describe('per-account throttle', () => {
   const bad = (app, ip) =>
     login(app, { email: EMAIL, password: 'wrong-wrong-wrong' }).set('X-Forwarded-For', ip);
 
-  it('account throttle: blocks after the limit even from another IP, then resets after the window', async () => {
+  it('account throttle: blocks the failing IP after the limit, then resets after the window', async () => {
     let t = 0;
     const throttle = createAccountThrottle({ limit: 3, windowMs: 1000, now: () => t });
     const app = makeApp({ throttle, loginLimiter: createLoginLimiter({ limit: 100 }) });
     for (let i = 0; i < 3; i++) expect((await bad(app, '1.1.1.1')).status).toBe(401);
-    const blocked = await login(app);
+    const blocked = await login(app).set('X-Forwarded-For', '1.1.1.1');
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('RATE_LIMITED');
     expect(blocked.headers['retry-after']).toBeDefined();
     t = 1001; // fixed short window: blocked requests did not extend it
-    expect((await login(app)).status).toBe(200);
+    expect((await login(app).set('X-Forwarded-For', '1.1.1.1')).status).toBe(200);
   });
 
   it('account throttle: success resets the counter; the last good IP is never locked out by a third party', async () => {
@@ -110,7 +110,7 @@ describe('per-account throttle', () => {
 
   it('account throttle: is keyed by hashed e-mail, case-insensitive, other accounts unaffected', () => {
     const th = createAccountThrottle({ limit: 1 });
-    th.fail('A@x.test');
+    th.fail('A@x.test', 'ip');
     expect(th.retryAfter('a@X.test', 'ip')).toBeGreaterThan(0);
     expect(th.retryAfter('b@x.test', 'ip')).toBe(0);
   });
