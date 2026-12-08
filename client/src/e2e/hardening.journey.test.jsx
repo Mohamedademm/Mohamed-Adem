@@ -36,7 +36,7 @@ const renderAt = async (path) => {
 
 describe('routes lazy', () => {
   it('chargement de route : zone role=status accessible (texte pour lecteur d ecran), puis la page', async () => {
-    await renderAt('/about');
+    await renderAt('/fr/about');
     const status = screen.getByRole('status');
     expect(status).toHaveAttribute('aria-busy', 'true');
     expect(status).toHaveTextContent('Chargement…');
@@ -67,13 +67,13 @@ describe('/design reserve au developpement', () => {
 
 describe('prefixe "Texte provisoire" reserve a DEV', () => {
   it('DEV : prefixe present sur l accueil', async () => {
-    await renderAt('/');
+    await renderAt('/fr/');
     expect(await screen.findByText(/^Texte provisoire : La présentation personnelle/, {}, SLOW)).toBeInTheDocument();
   });
 
   it('hors DEV : texte sans prefixe sur toutes les pages provisoires', async () => {
     vi.stubEnv('DEV', false);
-    for (const path of ['/', '/about', '/projects/cafe-arabesque']) {
+    for (const path of ['/fr/', '/fr/about/', '/fr/projects/cafe-arabesque/', '/en/about/']) {
       const { container, unmount } = await renderAt(path);
       await screen.findByRole('heading', { level: 1 }, SLOW);
       await new Promise((r) => setTimeout(r, 30));
@@ -87,7 +87,7 @@ describe('Seo de la page projet pendant le chargement', () => {
   it('titre et robots definis des le chargement (noindex), puis metas du projet', async () => {
     const pending = [];
     vi.stubGlobal('fetch', vi.fn(() => new Promise((_, rej) => pending.push(() => rej(new TypeError('offline'))))));
-    await renderAt('/projects/cafe-arabesque');
+    await renderAt('/fr/projects/cafe-arabesque');
     await screen.findByText('Chargement du projet…', {}, SLOW);
     const robots = () => document.head.querySelector('meta[name="robots"]')?.getAttribute('content');
     expect(document.title).toMatch(/Projets/);

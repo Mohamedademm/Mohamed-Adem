@@ -3,7 +3,9 @@ import { act, cleanup, render, renderHook, screen } from '@testing-library/react
 import '@testing-library/jest-dom/vitest';
 import '../admin/registerLocales.js';
 import { CATALOG, LANGS, NAMESPACES } from './catalog.js';
+import { MemoryRouter } from 'react-router-dom';
 import { I18nProvider, LANG_KEY, useI18n } from './I18nContext.jsx';
+import { localize, splitLangPath } from './paths.js';
 import LanguageToggle from './LanguageToggle.jsx';
 import { useT } from './useT.js';
 
@@ -27,13 +29,6 @@ function Probe() {
     </>
   );
 }
-const renderProbe = () =>
-  render(
-    <I18nProvider>
-      <Probe />
-    </I18nProvider>,
-  );
-
 describe('parite des cles fr/en', () => {
   it.each(NAMESPACES)('namespace %s : memes cles en fr et en, valeurs non vides', (ns) => {
     const fr = Object.keys(CATALOG.fr[ns]).sort();
@@ -55,27 +50,28 @@ describe('parite des cles fr/en', () => {
 });
 
 describe('I18nProvider', () => {
-  it('FR par defaut, bascule EN sans rechargement, choix persiste', () => {
-    renderProbe();
-    expect(screen.getByTestId('home')).toHaveTextContent('Accueil');
-    act(() => screen.getByRole('button', { name: /anglais/i }).click());
-    expect(screen.getByTestId('home')).toHaveTextContent('Home');
+  it('sans langue d URL : FR par defaut, bascule EN via setLang, choix memorise (admin, 404 sans prefixe)', () => {
+    const first = renderHook(() => useI18n(), { wrapper: I18nProvider });
+    expect(first.result.current.lang).toBe('fr');
+    act(() => first.result.current.setLang('en'));
+    expect(first.result.current.lang).toBe('en');
     expect(localStorage.getItem(LANG_KEY)).toBe('en');
-    cleanup();
-    renderProbe(); // remontage = nouvelle visite
-    expect(screen.getByTestId('home')).toHaveTextContent('Home');
+    first.unmount();
+    const second = renderHook(() => useI18n(), { wrapper: I18nProvider }); // remontage = nouvelle visite
+    expect(second.result.current.lang).toBe('en');
   });
 
-  it('html lang suit la langue', () => {
-    renderProbe();
+  it('la langue de l URL l emporte sur la langue memorisee et html lang la suit', () => {
+    localStorage.setItem(LANG_KEY, 'en');
+    const wrapper = ({ children }) => <I18nProvider lang="fr">{children}</I18nProvider>;
+    const { result } = renderHook(() => useI18n(), { wrapper });
+    expect(result.current.lang).toBe('fr');
     expect(document.documentElement.lang).toBe('fr');
-    act(() => screen.getByRole('button', { name: /anglais/i }).click());
-    expect(document.documentElement.lang).toBe('en');
-    act(() => screen.getByRole('button', { name: /french/i }).click());
-    expect(document.documentElement.lang).toBe('fr');
+    act(() => result.current.setLang('en')); // sans effet : l URL est la seule source de verite
+    expect(result.current.lang).toBe('fr');
   });
 
-  it('une langue stockee invalide retombe sur FR', () => {
+  it('une langue memorisee invalide retombe sur FR', () => {
     localStorage.setItem(LANG_KEY, 'de');
     const { result } = renderHook(() => useI18n(), { wrapper: I18nProvider });
     expect(result.current.lang).toBe('fr');
@@ -83,10 +79,36 @@ describe('I18nProvider', () => {
     expect(result.current.lang).toBe('fr');
   });
 
-  it('le bouton de langue expose son texte visible dans son nom accessible', () => {
-    renderProbe();
-    const btn = screen.getByRole('button', { name: /anglais/i });
-    expect(btn.getAttribute('aria-label')).toContain('EN');
+  it('le lien de langue : texte visible dans son nom accessible, cible = meme page dans l autre langue', () => {
+    render(
+      <MemoryRouter initialEntries={['/fr/about/?tech=React']}>
+        <I18nProvider lang="fr">
+          <Probe />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole('link', { name: /anglais/i });
+    expect(link.getAttribute('aria-label')).toContain('EN');
+    expect(link).toHaveAttribute('href', '/en/about/?tech=React');
+    expect(link).toHaveAttribute('hreflang', 'en');
+    expect(screen.getByTestId('home')).toHaveTextContent('Accueil');
+  });
+});
+
+describe('chemins localises', () => {
+  it('localize : prefixe, slash final, query et ancre conservees, externes inchanges', () => {
+    expect(localize('fr', '/')).toBe('/fr/');
+    expect(localize('en', '/projects/x')).toBe('/en/projects/x/');
+    expect(localize('en', '/projects?tech=React')).toBe('/en/projects/?tech=React');
+    expect(localize('fr', '/about#top')).toBe('/fr/about/#top');
+    expect(localize('fr', 'https://x.test/a')).toBe('https://x.test/a');
+    expect(localize('fr', '//evil.test')).toBe('//evil.test');
+  });
+  it('splitLangPath : langue et chemin logique ; sans prefixe valide : null', () => {
+    expect(splitLangPath('/en/projects/x/')).toEqual({ lang: 'en', rest: '/projects/x' });
+    expect(splitLangPath('/fr')).toEqual({ lang: 'fr', rest: '/' });
+    expect(splitLangPath('/about')).toEqual({ lang: null, rest: '/about' });
+    expect(splitLangPath('/de/about')).toEqual({ lang: null, rest: '/de/about' });
   });
 });
 

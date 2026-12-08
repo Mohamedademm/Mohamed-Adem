@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OG par defaut</title>
+<!-- Jetons du design system : aucune couleur en dur ici. -->
+<link rel="stylesheet" href="../../client/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 85% 10%, var(--color-surface) 0%, var(--color-bg) 60%);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 96px; position: relative;
+  }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: linear-gradient(var(--color-accent), var(--color-indigo)); }
+  .kicker { font-size: 30px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-accent); font-weight: 600; margin-bottom: 28px; }
+  h1 { font-family: var(--font-display); font-size: 104px; line-height: 1.02; font-weight: 700; letter-spacing: -.02em; }
+  .sub { margin-top: 36px; font-size: 38px; color: var(--color-text-muted); }
+  .rule { margin-top: 44px; width: 160px; height: 6px; border-radius: 3px; background: var(--color-accent); }
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="kicker">Portfolio</div>
+  <h1>BEN AMARA<br>Mohamed</h1>
+  <div class="rule"></div>
+  <div class="sub">Sites web, applications et objets connectés</div>
+</body>
+</html>

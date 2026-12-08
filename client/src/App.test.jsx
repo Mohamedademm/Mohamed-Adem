@@ -32,13 +32,15 @@ const renderAt = (path) =>
   );
 
 const ROUTES = [
-  ['/', 'BEN AMARA Mohamed'],
-  ['/about', 'À propos'],
-  ['/projects', 'Projets'],
-  ['/projects/al-amine', 'Al Amine'],
-  ['/contact', 'Contact'],
+  ['/fr/', 'BEN AMARA Mohamed'],
+  ['/fr/about/', 'À propos'],
+  ['/fr/projects/', 'Projets'],
+  ['/fr/projects/al-amine/', 'Al Amine'],
+  ['/fr/contact/', 'Contact'],
   ['/page-inconnue', 'Page introuvable'],
-  ['/projects/slug-inconnu', 'Page introuvable'],
+  ['/about', 'Page introuvable'],
+  ['/fr/page-inconnue/', 'Page introuvable'],
+  ['/fr/projects/slug-inconnu/', 'Page introuvable'],
 ];
 
 describe('App : routes', () => {
@@ -52,6 +54,13 @@ describe('App : routes', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
+  it('/en/about/ : cadre complet en anglais, un seul h1', async () => {
+    renderAt('/en/about/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+  });
+
   it('/design : page lazy avec son propre cadre et un seul h1', async () => {
     renderAt('/design');
     expect(await screen.findByRole('heading', { level: 1, name: /Jetons, composants et mouvement/ })).toBeInTheDocument();
@@ -62,7 +71,7 @@ describe('App : routes', () => {
 
 describe('App : navigation et langue', () => {
   it('la navigation change de page sans rechargement, marque la page courante et deplace le focus', async () => {
-    renderAt('/');
+    renderAt('/fr/');
     fireEvent.click(screen.getByRole('link', { name: 'Projets' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
@@ -70,22 +79,23 @@ describe('App : navigation et langue', () => {
   });
 
   it('le lien parent reste courant sur le detail d un projet', async () => {
-    renderAt('/projects/al-amine');
+    renderAt('/fr/projects/al-amine');
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     expect(screen.getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('la bascule EN traduit le cadre, le contenu et html lang sans changer de route', async () => {
-    renderAt('/about');
-    fireEvent.click(screen.getByRole('button', { name: /anglais/i }));
+  it('la bascule EN traduit le cadre, le contenu et html lang vers la meme page (URL /en/about/)', async () => {
+    renderAt('/fr/about/');
+    fireEvent.click(screen.getByRole('link', { name: /anglais/i }));
     expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(localStorage.getItem('lang')).toBe('en');
+    expect(screen.getByRole('link', { name: /french/i })).toHaveAttribute('href', '/fr/about/');
   });
 
   it('le detail projet suit la langue du titre (snapshot) et le lien d evitement cible main', async () => {
-    renderAt('/projects/smart-hand-iot');
+    renderAt('/fr/projects/smart-hand-iot');
     expect(await screen.findByRole('heading', { level: 1, name: 'Smart Hand IoT' })).toBeInTheDocument();
     const skip = screen.getByRole('link', { name: 'Aller au contenu principal' });
     expect(skip).toHaveAttribute('href', '#contenu');
@@ -93,7 +103,7 @@ describe('App : navigation et langue', () => {
   });
 
   it('les liens sociaux du pied de page ont noopener noreferrer et pointent vers les bons profils', async () => {
-    renderAt('/');
+    renderAt('/fr/');
     const footer = within_(screen.getByRole('contentinfo'));
     expect(footer.href('GitHub')).toBe('https://github.com/Mohamedademm');
     expect(footer.href('LinkedIn')).toBe('https://www.linkedin.com/in/mohamed-adem-20mt047147');

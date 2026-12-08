@@ -3,6 +3,10 @@ const NAME = 'BEN AMARA Mohamed';
 const STACK = 'MongoDB, Express, React, Next.js, Node';
 
 export const META = Object.freeze({
+  root: {
+    fr: { title: `${NAME} · Portfolio`, description: `Portfolio de ${NAME} : choisissez la langue, Français ou English.` },
+    en: { title: `${NAME} · Portfolio (language)`, description: `Portfolio of ${NAME}: choose your language, Français or English.` },
+  },
   home: {
     fr: { title: `${NAME} · Développeur full stack MERN`, description: `Portfolio de ${NAME}, développeur full stack MERN (${STACK}) : sites web, applications et projets réalisés.` },
     en: { title: `${NAME} · MERN full stack developer`, description: `Portfolio of ${NAME}, MERN full stack developer (${STACK}): websites, applications and selected projects.` },

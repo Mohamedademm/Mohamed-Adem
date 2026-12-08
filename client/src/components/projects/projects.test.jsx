@@ -52,13 +52,13 @@ describe('filtres techno (logique)', () => {
 
 describe('page Projets', () => {
   it('9 projets sans filtre', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     expect(cards()).toHaveLength(9);
   });
 
   it('un bouton de filtre bascule aria-pressed et ne garde que les projets React', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     const btn = await screen.findByRole('button', { name: 'React' });
     expect(btn).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(btn);
@@ -71,17 +71,17 @@ describe('page Projets', () => {
   });
 
   it('l etat du filtre vient de l URL (?tech=) et les technos inconnues sont ignorees', async () => {
-    renderAt('/projects?tech=Flutter');
+    renderAt('/fr/projects/?tech=Flutter');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     expect(cards()).toHaveLength(2);
     cleanup();
-    renderAt('/projects?tech=Inconnue');
+    renderAt('/fr/projects/?tech=Inconnue');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     expect(cards()).toHaveLength(9);
   });
 
   it('etat vide accessible : role=status avec message', async () => {
-    renderAt('/projects?tech=Flutter,React');
+    renderAt('/fr/projects/?tech=Flutter,React');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent(/Aucun projet ne combine/);
@@ -89,31 +89,31 @@ describe('page Projets', () => {
   });
 
   it('carte : titre-lien vers le detail, stack et statut en texte', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     const card = cards().find((c) => within(c).queryByRole('link', { name: 'Al Amine' }));
-    expect(within(card).getByRole('link', { name: 'Al Amine' })).toHaveAttribute('href', '/projects/al-amine');
+    expect(within(card).getByRole('link', { name: 'Al Amine' })).toHaveAttribute('href', '/fr/projects/al-amine/');
     expect(within(card).getByText('Démo en ligne')).toBeInTheDocument();
     expect(within(card).getByText('PostgreSQL')).toBeInTheDocument();
   });
 
   it('badge "A completer" pour les projets toConfirm en DEV, absent sinon', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     expect(document.querySelectorAll('[data-provisional="projects.toConfirm"]')).toHaveLength(
       snapshot.filter((p) => p.toConfirm).length,
     );
     cleanup();
     vi.stubEnv('DEV', false);
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
     expect(document.querySelector('[data-provisional]')).toBeNull();
   });
 
   it('la bascule EN traduit filtres et statuts', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
-    fireEvent.click(screen.getByRole('button', { name: /anglais/i }));
+    fireEvent.click(screen.getByRole('link', { name: /anglais/i }));
     expect(await screen.findByRole('group', { name: 'Filter by technology' })).toBeInTheDocument();
     expect(screen.getAllByText('Live demo').length).toBeGreaterThan(0);
   });
@@ -121,7 +121,7 @@ describe('page Projets', () => {
 
 describe('page detail', () => {
   it('affiche probleme / solution / resultat, stack et galerie provisoire', async () => {
-    renderAt('/projects/al-amine');
+    renderAt('/fr/projects/al-amine');
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     for (const h of ['Problème', 'Solution', 'Résultat', 'Technologies utilisées', 'Galerie']) {
       expect(screen.getByRole('heading', { level: 2, name: h })).toBeInTheDocument();
@@ -131,12 +131,12 @@ describe('page detail', () => {
   });
 
   it('slug inconnu -> 404', async () => {
-    renderAt('/projects/nope');
+    renderAt('/fr/projects/nope');
     expect(await screen.findByRole('heading', { level: 1, name: 'Page introuvable' })).toBeInTheDocument();
   });
 
   it('liens externes avec noopener noreferrer et nouvel onglet', async () => {
-    renderAt('/projects/al-amine');
+    renderAt('/fr/projects/al-amine');
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     const demo = screen.getByRole('link', { name: /Voir la démo en ligne/ });
     const repo = screen.getByRole('link', { name: /Code source sur GitHub/ });
@@ -150,18 +150,18 @@ describe('page detail', () => {
   });
 
   it('pas de bouton demo sans url, lien depot present', async () => {
-    renderAt('/projects/smart-hand-iot');
+    renderAt('/fr/projects/smart-hand-iot');
     await screen.findByRole('heading', { level: 1, name: 'Smart Hand IoT' });
     expect(screen.queryByRole('link', { name: /démo/i })).toBeNull();
     expect(screen.getByRole('link', { name: /Code source sur GitHub/ })).toBeInTheDocument();
   });
 
   it('projets voisins : precedent et suivant dans l ordre', async () => {
-    renderAt('/projects/smart-hand-iot');
+    renderAt('/fr/projects/smart-hand-iot');
     await screen.findByRole('heading', { level: 1, name: 'Smart Hand IoT' });
     const nav = await screen.findByRole('navigation', { name: 'Autres projets' });
     const hrefs = within(nav).getAllByRole('link').map((a) => a.getAttribute('href'));
     const order = [...snapshot].sort((a, b) => a.order - b.order).map((p) => p.slug);
-    expect(hrefs).toEqual([`/projects/${order[order.length - 1]}`, `/projects/${order[1]}`]);
+    expect(hrefs).toEqual([`/fr/projects/${order[order.length - 1]}/`, `/fr/projects/${order[1]}/`]);
   });
 });

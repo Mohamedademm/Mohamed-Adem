@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './i18n/I18nContext.jsx';
+import { LANGS } from './i18n/langs.js';
+import RootRedirect from './i18n/RootRedirect.jsx';
 import { useT } from './i18n/useT.js';
 import Layout from './layout/Layout.jsx';
 import Seo from './seo/Seo.jsx';
@@ -39,31 +41,47 @@ function PageFallback() {
 
 const page = (el) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
 
+/** Arbre public d'une langue : la langue vient de l'URL (/fr/..., /en/...), jamais d'un etat local. */
+const LangShell = ({ lang }) => (
+  <I18nProvider lang={lang}>
+    <Layout />
+  </I18nProvider>
+);
+
+const withI18n = (el) => <I18nProvider>{el}</I18nProvider>;
+
 export default function App() {
   return (
-    <I18nProvider>
-      <Routes>
-        <Route path="/admin/*" element={page(<AdminRoutes />)} />
-        <Route element={<Layout />}>
-          <Route path="/" element={page(<Home />)} />
-          <Route path="/about" element={page(<About />)} />
-          <Route path="/projects" element={page(<Projects />)} />
-          <Route path="/projects/:slug" element={page(<ProjectDetail />)} />
-          <Route path="/contact" element={page(<Contact />)} />
+    <Routes>
+      <Route path="/admin/*" element={withI18n(page(<AdminRoutes />))} />
+      <Route path="/" element={withI18n(page(<RootRedirect />))} />
+      {LANGS.map((lang) => (
+        <Route key={lang} path={lang} element={<LangShell lang={lang} />}>
+          <Route index element={page(<Home />)} />
+          <Route path="about" element={page(<About />)} />
+          <Route path="projects" element={page(<Projects />)} />
+          <Route path="projects/:slug" element={page(<ProjectDetail />)} />
+          <Route path="contact" element={page(<Contact />)} />
           <Route path="*" element={page(<NotFound />)} />
         </Route>
-        {DesignDemo ? (
-          <Route
-            path="/design"
-            element={page(
+      ))}
+      {/* Chemin sans prefixe de langue : 404 noindex (langue memorisee, FR par defaut). */}
+      <Route element={withI18n(<Layout />)}>
+        <Route path="*" element={page(<NotFound />)} />
+      </Route>
+      {DesignDemo ? (
+        <Route
+          path="/design"
+          element={withI18n(
+            page(
               <>
                 <Seo route="design" path="/design" noindex />
                 <DesignDemo />
               </>,
-            )}
-          />
-        ) : null}
-      </Routes>
-    </I18nProvider>
+            ),
+          )}
+        />
+      ) : null}
+    </Routes>
   );
 }

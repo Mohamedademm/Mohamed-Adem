@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('Lot C : 404, titres, coordonnees', () => {
-  it('404 : le retour accueil est un bouton NavButton (classe min-h-touch) vers /', () => {
+  it('404 : le retour accueil est un bouton NavButton (classe min-h-touch) vers /fr/', () => {
     render(
       <MemoryRouter>
         <I18nProvider>
@@ -31,7 +31,7 @@ describe('Lot C : 404, titres, coordonnees', () => {
       </MemoryRouter>,
     );
     const link = screen.getByRole('link', { name: /accueil/i });
-    expect(link).toHaveAttribute('href', '/');
+    expect(link).toHaveAttribute('href', '/fr/');
     expect(link.className).toContain('min-h-touch');
   });
 

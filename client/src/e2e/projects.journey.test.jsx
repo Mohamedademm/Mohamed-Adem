@@ -45,14 +45,14 @@ const filterBtn = (name) => screen.getByRole('button', { name: new RegExp(`^(✓
 
 describe('parcours projets', () => {
   it('liste (API injoignable -> snapshot) : 9 projets sans filtre', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('link', { name: 'Al Amine' });
     expect(cards()).toHaveLength(9);
     expect(snapshot).toHaveLength(9);
   });
 
   it('filtre React -> detail -> retour : seuls les projets React, URL ?tech=, puis liste complete', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('link', { name: 'Al Amine' });
     const expected = snapshot.filter(usesReact);
     expect(expected.length).toBeGreaterThan(0);
@@ -60,7 +60,7 @@ describe('parcours projets', () => {
 
     fireEvent.click(filterBtn('React'));
     await waitFor(() => expect(cards()).toHaveLength(expected.length));
-    expect(currentUrl).toBe('/projects?tech=React');
+    expect(currentUrl).toBe('/fr/projects/?tech=React');
     expect(filterBtn('React')).toHaveAttribute('aria-pressed', 'true');
     for (const article of cards()) expect(article.textContent).toMatch(/React/);
 
@@ -68,7 +68,7 @@ describe('parcours projets', () => {
     const first = expected.slice().sort((a, b) => a.order - b.order)[0];
     fireEvent.click(screen.getByRole('link', { name: first.title.fr }));
     expect(await screen.findByRole('heading', { level: 1, name: first.title.fr })).toBeInTheDocument();
-    expect(currentUrl).toBe(`/projects/${first.slug}`);
+    expect(currentUrl).toBe(`/fr/projects/${first.slug}/`);
 
     fireEvent.click(screen.getByRole('link', { name: 'Tous les projets' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument();
@@ -76,16 +76,16 @@ describe('parcours projets', () => {
   });
 
   it('lien profond ?tech=React : filtre applique au chargement ; reinitialiser rend les 9 projets', async () => {
-    renderAt('/projects?tech=React');
+    renderAt('/fr/projects/?tech=React');
     const expected = snapshot.filter(usesReact).length;
     await waitFor(() => expect(cards()).toHaveLength(expected));
     fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser les filtres' }));
     await waitFor(() => expect(cards()).toHaveLength(9));
-    expect(currentUrl).toBe('/projects');
+    expect(currentUrl).toBe('/fr/projects/');
   });
 
   it('combinaison de filtres sans resultat : message role=status accessible, aucune carte', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('link', { name: 'Al Amine' });
     fireEvent.click(filterBtn('Flutter'));
     fireEvent.click(filterBtn('React'));
@@ -94,7 +94,7 @@ describe('parcours projets', () => {
   });
 
   it('detail : liens externes avec noopener noreferrer', async () => {
-    renderAt('/projects/al-amine');
+    renderAt('/fr/projects/al-amine');
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     const external = screen.getAllByRole('link').filter((a) => /^https?:/.test(a.getAttribute('href') ?? ''));
     for (const a of external.filter((x) => x.getAttribute('target') === '_blank')) {
@@ -106,7 +106,7 @@ describe('parcours projets', () => {
   it('API disponible : la liste vient de l API (corps lu), pas du snapshot', async () => {
     const apiItem = { slug: 'depuis-api', order: 1, title: { fr: 'Projet depuis API', en: 'Project from API' }, summary: { fr: 'x', en: 'y' }, stack: ['React'] };
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [apiItem] }) });
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     expect(await screen.findByRole('link', { name: 'Projet depuis API' })).toBeInTheDocument();
     expect(cards()).toHaveLength(1);
     expect(screen.queryByRole('link', { name: 'Al Amine' })).toBeNull();
@@ -114,7 +114,7 @@ describe('parcours projets', () => {
 
   it('API en erreur 500 : repli sur le snapshot (9 projets)', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('link', { name: 'Al Amine' });
     expect(cards()).toHaveLength(9);
   });

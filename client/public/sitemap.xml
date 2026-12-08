@@ -1,16 +1,159 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://example.invalid/</loc></url>
-  <url><loc>https://example.invalid/about</loc></url>
-  <url><loc>https://example.invalid/projects</loc></url>
-  <url><loc>https://example.invalid/contact</loc></url>
-  <url><loc>https://example.invalid/projects/smart-hand-iot</loc></url>
-  <url><loc>https://example.invalid/projects/cafe-arabesque</loc></url>
-  <url><loc>https://example.invalid/projects/al-amine</loc></url>
-  <url><loc>https://example.invalid/projects/boutiqueki</loc></url>
-  <url><loc>https://example.invalid/projects/edumaster</loc></url>
-  <url><loc>https://example.invalid/projects/draxlmaier</loc></url>
-  <url><loc>https://example.invalid/projects/pfe-annexes-qr</loc></url>
-  <url><loc>https://example.invalid/projects/gestion-logistique</loc></url>
-  <url><loc>https://example.invalid/projects/mobile-evenements</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://example.invalid/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/about/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/about/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/about/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/contact/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/contact/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/smart-hand-iot/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/smart-hand-iot/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/smart-hand-iot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/smart-hand-iot/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/smart-hand-iot/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/smart-hand-iot/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/smart-hand-iot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/smart-hand-iot/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/cafe-arabesque/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/cafe-arabesque/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/cafe-arabesque/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/cafe-arabesque/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/cafe-arabesque/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/cafe-arabesque/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/cafe-arabesque/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/cafe-arabesque/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/al-amine/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/al-amine/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/al-amine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/al-amine/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/al-amine/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/al-amine/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/al-amine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/al-amine/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/boutiqueki/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/boutiqueki/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/boutiqueki/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/boutiqueki/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/boutiqueki/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/boutiqueki/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/boutiqueki/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/boutiqueki/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/edumaster/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/edumaster/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/edumaster/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/edumaster/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/edumaster/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/edumaster/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/edumaster/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/edumaster/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/draxlmaier/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/draxlmaier/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/draxlmaier/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/draxlmaier/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/draxlmaier/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/draxlmaier/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/draxlmaier/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/draxlmaier/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/pfe-annexes-qr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/pfe-annexes-qr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/pfe-annexes-qr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/pfe-annexes-qr/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/pfe-annexes-qr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/pfe-annexes-qr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/pfe-annexes-qr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/pfe-annexes-qr/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/gestion-logistique/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/gestion-logistique/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/gestion-logistique/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/gestion-logistique/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/gestion-logistique/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/gestion-logistique/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/gestion-logistique/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/gestion-logistique/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/fr/projects/mobile-evenements/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/mobile-evenements/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/mobile-evenements/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/mobile-evenements/" />
+  </url>
+  <url>
+    <loc>https://example.invalid/en/projects/mobile-evenements/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.invalid/fr/projects/mobile-evenements/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.invalid/en/projects/mobile-evenements/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.invalid/fr/projects/mobile-evenements/" />
+  </url>
 </urlset>

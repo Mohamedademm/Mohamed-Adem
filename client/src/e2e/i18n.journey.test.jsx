@@ -29,24 +29,24 @@ const renderAt = (path) =>
       <App />
     </MemoryRouter>,
   );
-// Le bouton de langue est le seul dont le nom accessible contient le code de la langue cible entre parentheses.
-const langButton = () => screen.getByRole('button', { name: /\((EN|FR)\)/ });
+// Le lien de langue est le seul dont le nom accessible contient le code de la langue cible entre parentheses.
+const langButton = () => screen.getByRole('link', { name: /\((EN|FR)\)/ });
 const mainNav = () => screen.getByRole('navigation', { name: /Navigation principale|Main navigation/ });
-const toEn = () => fireEvent.click(screen.getByRole('button', { name: /\(EN\)/ }));
-const toFr = () => fireEvent.click(screen.getByRole('button', { name: /\(FR\)/ }));
+const toEn = () => fireEvent.click(screen.getByRole('link', { name: /\(EN\)/ }));
+const toFr = () => fireEvent.click(screen.getByRole('link', { name: /\(FR\)/ }));
 
 // [route, h1 FR, h1 EN]
 const PAGES = [
-  ['/', 'BEN AMARA Mohamed', 'BEN AMARA Mohamed'],
-  ['/about', 'À propos', 'About'],
-  ['/projects', 'Projets', 'Projects'],
-  ['/projects/al-amine', 'Al Amine', 'Al Amine'],
-  ['/contact', 'Contact', 'Contact'],
-  ['/inconnue', 'Page introuvable', 'Page not found'],
+  ['/fr/', 'BEN AMARA Mohamed', 'BEN AMARA Mohamed'],
+  ['/fr/about/', 'À propos', 'About'],
+  ['/fr/projects/', 'Projets', 'Projects'],
+  ['/fr/projects/al-amine/', 'Al Amine', 'Al Amine'],
+  ['/fr/contact/', 'Contact', 'Contact'],
+  ['/fr/inconnue/', 'Page introuvable', 'Page not found'],
 ];
 
 describe('parcours bascule FR/EN', () => {
-  it.each(PAGES)('%s : FR par defaut, bascule EN sans rechargement, lang et persistance', async (path, fr, en) => {
+  it.each(PAGES)('%s : URL /fr/, bascule EN vers /en/ sans rechargement, lang et memorisation', async (path, fr, en) => {
     renderAt(path);
     expect(await screen.findByRole('heading', { level: 1, name: fr })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fr');
@@ -55,6 +55,7 @@ describe('parcours bascule FR/EN', () => {
     expect(await screen.findByRole('heading', { level: 1, name: en })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(localStorage.getItem(LANG_KEY)).toBe('en');
+    expect(langButton()).toHaveAttribute('href', path); // le lien de retour pointe la version FR de la meme page
     expect(within(mainNav()).getByRole('link', { name: 'Projects' })).toBeInTheDocument();
     expect(langButton()).toBeInTheDocument();
     toFr();
@@ -63,8 +64,8 @@ describe('parcours bascule FR/EN', () => {
     expect(localStorage.getItem(LANG_KEY)).toBe('fr');
   });
 
-  it('le choix EN survit a la navigation puis a une nouvelle visite', async () => {
-    renderAt('/');
+  it('le choix EN survit a la navigation puis a une nouvelle visite : la racine renvoie vers /en/', async () => {
+    renderAt('/fr/');
     await screen.findByRole('heading', { level: 1 });
     toEn();
     fireEvent.click(within(mainNav()).getByRole('link', { name: 'About' }));
@@ -72,14 +73,14 @@ describe('parcours bascule FR/EN', () => {
     expect(document.documentElement.lang).toBe('en');
     cleanup();
     document.documentElement.lang = '';
-    renderAt('/contact');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument();
+    renderAt('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'BEN AMARA Mohamed' })).toBeInTheDocument();
+    expect(await within(mainNav()).findByRole('link', { name: 'About' })).toHaveAttribute('href', '/en/about/');
     expect(document.documentElement.lang).toBe('en');
   });
 
   it('le contenu des projets suit la langue (resume de la premiere carte)', async () => {
-    renderAt('/projects');
+    renderAt('/fr/projects/');
     await screen.findByRole('link', { name: 'Al Amine' });
     const before = screen.getAllByRole('article')[0].textContent;
     toEn();

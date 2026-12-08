@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import Link from '../i18n/LocalizedLink.jsx';
 import { ArrowLeft } from 'lucide-react';
 import { getProject, getProjects } from '../api/client.js';
 import Button from '../components/ui/Button.jsx';
@@ -47,7 +48,7 @@ export default function ProjectDetail() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
       <Link
-        to="/projects"
+        path="/projects"
         className="mb-6 inline-flex min-h-touch items-center gap-2 rounded-md text-muted hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <ArrowLeft aria-hidden="true" size={16} />

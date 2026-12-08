@@ -48,8 +48,8 @@ const renderHome = () =>
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<p>PAGE PROJETS</p>} />
-          <Route path="/contact" element={<p>PAGE CONTACT</p>} />
+          <Route path="/fr/projects" element={<p>PAGE PROJETS</p>} />
+          <Route path="/fr/contact" element={<p>PAGE CONTACT</p>} />
         </Routes>
       </MemoryRouter>
     </I18nProvider>,
@@ -71,14 +71,14 @@ describe('Home', () => {
     const expected = [...snapshot].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, 3);
     expected.forEach((p, i) => {
       const link = within(items[i]).getByRole('link', { name: p.title.fr });
-      expect(link).toHaveAttribute('href', `/projects/${p.slug}`);
+      expect(link).toHaveAttribute('href', `/fr/projects/${p.slug}/`);
     });
   });
 
   it('les CTA vers projets et contact naviguent sans rechargement', async () => {
     renderHome();
-    expect(screen.getByRole('link', { name: /Voir mes projets/ })).toHaveAttribute('href', '/projects');
-    expect(screen.getByRole('link', { name: /Me contacter/ })).toHaveAttribute('href', '/contact');
+    expect(screen.getByRole('link', { name: /Voir mes projets/ })).toHaveAttribute('href', '/fr/projects/');
+    expect(screen.getByRole('link', { name: /Me contacter/ })).toHaveAttribute('href', '/fr/contact/');
     fireEvent.click(screen.getByRole('link', { name: /Me contacter/ }));
     expect(await screen.findByText('PAGE CONTACT')).toBeInTheDocument();
   });

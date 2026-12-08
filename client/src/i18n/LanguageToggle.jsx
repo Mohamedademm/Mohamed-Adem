@@ -1,23 +1,28 @@
 import clsx from 'clsx';
+import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from './I18nContext.jsx';
+import { LANGS } from './langs.js';
+import { switchLangPath } from './paths.js';
 import { useT } from './useT.js';
 
-/** Bascule FR/EN sans rechargement. Texte visible = langue cible ("EN"), contenu dans le nom accessible. */
+/** Bascule FR/EN : vrai lien vers la meme page dans l'autre langue (query et ancre conservees). Texte visible = langue cible. */
 export default function LanguageToggle({ className }) {
-  const { lang, setLang } = useI18n();
+  const { lang } = useI18n();
+  const location = useLocation();
   const t = useT('common');
-  const next = lang === 'fr' ? 'en' : 'fr';
+  const next = LANGS.find((l) => l !== lang) ?? lang;
   return (
-    <button
-      type="button"
+    <Link
+      to={switchLangPath(location, next)}
+      hrefLang={next}
+      lang={next}
       aria-label={t('lang.switch')}
-      onClick={() => setLang(next)}
       className={clsx(
-        'inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-surface px-3 text-sm font-medium text-text transition-colors duration-fast hover:border-accent',
+        'inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-surface px-3 text-sm font-medium text-text transition-colors duration-fast hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
         className,
       )}
     >
       <span aria-hidden="true">{t('lang.target')}</span>
-    </button>
+    </Link>
   );
 }

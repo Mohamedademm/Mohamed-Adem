@@ -14,6 +14,7 @@ export default {
   'theme.toDark': 'Switch to dark theme',
   'lang.switch': 'Switch to French (FR)',
   'lang.target': 'FR',
+  'og.alt': 'BEN AMARA Mohamed: portfolio, websites, applications and connected objects',
   'footer.label': 'Footer',
   'footer.tagline': 'MERN full stack developer',
   'footer.social': 'Online profiles',

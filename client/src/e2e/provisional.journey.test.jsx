@@ -24,7 +24,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const PAGES = ['/', '/about', '/projects', '/contact', ...snapshot.map((p) => `/projects/${p.slug}`)];
+const PAGES = ['/fr/', '/fr/about/', '/fr/projects/', '/fr/contact/', ...snapshot.map((p) => `/fr/projects/${p.slug}/`)];
 const declared = new Set(PROVISIONAL.map((e) => e.id));
 
 /** Rend la route, attend son h1 et renvoie les ids de badges visibles. */

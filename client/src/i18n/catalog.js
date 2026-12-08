@@ -9,8 +9,7 @@ import projectsEn from '../locales/projects.en.js';
 import contactFr from '../locales/contact.fr.js';
 import contactEn from '../locales/contact.en.js';
 
-export const LANGS = ['fr', 'en'];
-export const DEFAULT_LANG = 'fr';
+export { LANGS, DEFAULT_LANG } from './langs.js';
 export const NAMESPACES = ['common', 'home', 'about', 'projects', 'contact', 'admin'];
 
 export const CATALOG = {

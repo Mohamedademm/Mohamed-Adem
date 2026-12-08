@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from '../../i18n/LocalizedLink.jsx';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
@@ -16,7 +16,7 @@ export default function ProjectNeighbors({ projects, slug }) {
   const next = projects[(i + 1) % projects.length];
   return (
     <nav aria-label={t('detail.neighbors')} className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Link to={`/projects/${prev.slug}`} className={linkCls}>
+      <Link path={`/projects/${prev.slug}`} className={linkCls}>
         <ArrowLeft aria-hidden="true" size={18} />
         <span>
           <span className="block text-sm text-muted">{t('detail.prev')}</span>
@@ -24,7 +24,7 @@ export default function ProjectNeighbors({ projects, slug }) {
         </span>
       </Link>
       {next.slug !== prev.slug ? (
-        <Link to={`/projects/${next.slug}`} className={`${linkCls} sm:justify-end sm:text-right`}>
+        <Link path={`/projects/${next.slug}`} className={`${linkCls} sm:justify-end sm:text-right`}>
           <span>
             <span className="block text-sm text-muted">{t('detail.next')}</span>
             <span className="font-display font-bold">{next.title[lang]}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '../../i18n/LocalizedLink.jsx';
 import { getProjects } from '../../api/client.js';
 import Provisional from '../../content/Provisional.jsx';
 import { useI18n } from '../../i18n/I18nContext.jsx';
@@ -44,7 +44,7 @@ export default function FeaturedProjects() {
               >
                 <h3 className="m-0 font-display text-xl font-bold">
                   <Link
-                    to={`/projects/${p.slug}`}
+                    path={`/projects/${p.slug}`}
                     className="inline-flex min-h-touch items-center rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                   >
                     {p.title[lang]}

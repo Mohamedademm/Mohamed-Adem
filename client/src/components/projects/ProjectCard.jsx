@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from '../../i18n/LocalizedLink.jsx';
 import { CheckCircle2, CircleDashed } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import Tag from '../ui/Tag.jsx';
@@ -38,7 +38,7 @@ export default function ProjectCard({ project }) {
       </div>
       <h2 className="m-0 font-display text-xl font-bold">
         <Link
-          to={`/projects/${project.slug}`}
+          path={`/projects/${project.slug}`}
           className="inline-flex min-h-touch items-center rounded-sm after:absolute after:inset-0 after:content-[''] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {project.title[lang]}

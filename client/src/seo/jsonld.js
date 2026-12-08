@@ -1,5 +1,6 @@
 import { PROFILE } from '../content/profile.js';
 import { siteUrl } from './site.js';
+import { pageUrl } from './urls.js';
 
 // Technologies connues (aucun jobTitle, e-mail, telephone, employeur ni diplome : non fournis, donc non inventes).
 export const KNOWN_SKILLS = Object.freeze(['MongoDB', 'Express', 'React', 'Next.js', 'Node.js', 'JavaScript', 'PHP', 'Go']);
@@ -25,7 +26,7 @@ export function projectLd(project, lang) {
     name: project.title[lang],
     description: project.summary?.[lang] || undefined,
     inLanguage: lang,
-    url: base ? `${base}/projects/${project.slug}` : undefined,
+    url: base ? pageUrl(base, lang, `/projects/${project.slug}`) : undefined,
     keywords: project.stack?.length ? project.stack.join(', ') : undefined,
     sameAs: project.repos?.length ? [...project.repos] : undefined,
     author: { '@type': 'Person', name: PROFILE.name, ...(base ? { '@id': `${base}/#person` } : {}) },

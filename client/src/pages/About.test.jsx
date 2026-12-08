@@ -26,7 +26,7 @@ afterEach(() => {
 const renderAbout = () =>
   render(
     <I18nProvider>
-      <MemoryRouter initialEntries={['/about']}>
+      <MemoryRouter initialEntries={['/fr/about/']}>
         <About />
       </MemoryRouter>
     </I18nProvider>,

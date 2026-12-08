@@ -35,7 +35,7 @@ const h1 = () => screen.findByRole('heading', { level: 1 });
 
 describe('parcours navigation', () => {
   it('Accueil -> A propos -> Projets -> Contact -> Accueil via la Nav, un seul h1 a chaque etape', async () => {
-    renderAt('/');
+    renderAt('/fr/');
     expect(await h1()).toHaveTextContent('BEN AMARA Mohamed');
     const steps = [
       ['À propos', 'À propos'],
@@ -52,14 +52,14 @@ describe('parcours navigation', () => {
   });
 
   it('le lien de page courante suit la route, y compris sur un detail projet', async () => {
-    renderAt('/projects/al-amine');
+    renderAt('/fr/projects/al-amine');
     await screen.findByRole('heading', { level: 1, name: 'Al Amine' });
     expect(nav().getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page');
     expect(nav().getByRole('link', { name: 'Accueil' })).not.toHaveAttribute('aria-current');
   });
 
   it('la navigation n appelle que /api/ (aucun reseau reel)', async () => {
-    renderAt('/');
+    renderAt('/fr/');
     await h1();
     fireEvent.click(nav().getByRole('link', { name: 'Projets' }));
     await screen.findByRole('heading', { level: 1, name: 'Projets' });
@@ -68,14 +68,14 @@ describe('parcours navigation', () => {
   });
 
   it('route inconnue : 404 avec lien de retour vers l accueil', async () => {
-    renderAt('/nimporte-quoi');
+    renderAt('/fr/nimporte-quoi');
     expect(await screen.findByRole('heading', { level: 1, name: 'Page introuvable' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Retour à l’accueil' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'BEN AMARA Mohamed' })).toBeInTheDocument();
   });
 
   it('slug de projet inconnu : 404 (API injoignable, snapshot sans ce slug)', async () => {
-    renderAt('/projects/slug-inexistant');
+    renderAt('/fr/projects/slug-inexistant');
     expect(await screen.findByRole('heading', { level: 1, name: 'Page introuvable' })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });

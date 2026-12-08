@@ -30,7 +30,7 @@ const sentCalls = () => fetchMock.mock.calls.filter(([url]) => url === '/api/con
 
 async function openContact() {
   render(
-    <MemoryRouter initialEntries={['/contact']}>
+    <MemoryRouter initialEntries={['/fr/contact/']}>
       <App />
     </MemoryRouter>,
   );

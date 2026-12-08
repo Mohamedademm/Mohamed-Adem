@@ -14,6 +14,7 @@ export default {
   'theme.toDark': 'Passer au thème sombre',
   'lang.switch': 'Passer en anglais (EN)',
   'lang.target': 'EN',
+  'og.alt': 'BEN AMARA Mohamed : portfolio, sites web, applications et objets connectés',
   'footer.label': 'Pied de page',
   'footer.tagline': 'Développeur full stack MERN',
   'footer.social': 'Profils en ligne',

@@ -4,6 +4,8 @@ import Starfield from '../components/fx/Starfield.jsx';
 import Nav from '../components/ui/Nav.jsx';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import LanguageToggle from '../i18n/LanguageToggle.jsx';
+import { splitLangPath } from '../i18n/paths.js';
+import { useLocalePath } from '../i18n/useLocalePath.js';
 import { useT } from '../i18n/useT.js';
 import Footer from './Footer.jsx';
 
@@ -14,8 +16,9 @@ const LINKS = [
   { href: '/contact', key: 'nav.contact' },
 ];
 
-/** "/projects/xyz" -> "/projects" : le lien parent reste "page courante". */
-export const currentSection = (pathname) => {
+/** "/en/projects/xyz/" -> "/projects" : le lien parent reste "page courante" (chemin logique, langue retiree). */
+export const currentSection = (fullPathname) => {
+  const { rest: pathname } = splitLangPath(fullPathname);
   const match = LINKS.find((l) => l.href !== '/' && (pathname === l.href || pathname.startsWith(`${l.href}/`)));
   return match ? match.href : pathname === '/' ? '/' : undefined;
 };
@@ -23,8 +26,10 @@ export const currentSection = (pathname) => {
 /** Cadre commun : lien d'evitement, fond etoile, navigation, contenu (main#contenu), pied de page. */
 export default function Layout() {
   const t = useT('common');
+  const lp = useLocalePath();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const section = currentSection(pathname);
   const mainRef = useRef(null);
   const first = useRef(true);
 
@@ -71,8 +76,9 @@ export default function Layout() {
             label={t('nav.label')}
             openLabel={t('nav.open')}
             closeLabel={t('nav.close')}
-            links={LINKS.map((l) => ({ href: l.href, label: t(l.key) }))}
-            currentHref={currentSection(pathname)}
+            brandHref={lp('/')}
+            links={LINKS.map((l) => ({ href: lp(l.href), label: t(l.key) }))}
+            currentHref={section ? lp(section) : undefined}
             actions={
               <>
                 <LanguageToggle />

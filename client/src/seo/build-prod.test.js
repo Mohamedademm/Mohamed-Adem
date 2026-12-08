@@ -55,7 +55,7 @@ describe('build:prod garde-fous', () => {
     const r = spawnSync(process.execPath, [script], { env: { ...process.env, VITE_SITE_URL: 'https://exemple.test', ALLOW_PROVISIONAL: '1' }, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     const dist = join(root, 'client/dist');
-    expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).toContain('https://exemple.test/about');
+    expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).toContain('https://exemple.test/en/about/');
     expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).not.toContain('example.invalid');
     expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('Sitemap: https://exemple.test/sitemap.xml');
     // Le build ne doit rien changer : l'etat avant et apres est identique (propre apres commit, ou modifs en cours).

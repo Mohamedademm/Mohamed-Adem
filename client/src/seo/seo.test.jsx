@@ -12,7 +12,7 @@ import { KNOWN_SKILLS, personLd, projectLd, serializeLd } from './jsonld.js';
 import { META } from './meta.js';
 
 const BASE = 'https://site.example.invalid';
-const ROUTES = ['/', '/about', '/projects', '/contact', '/projects/cafe-arabesque', '/zzz-inconnue'];
+const ROUTES = ['/fr/', '/fr/about/', '/fr/projects/', '/fr/contact/', '/fr/projects/cafe-arabesque/', '/zzz-inconnue'];
 
 const head = (sel) => [...document.head.querySelectorAll(sel)];
 const ld = () => head('script[type="application/ld+json"]').flatMap((s) => JSON.parse(s.textContent));
@@ -27,7 +27,7 @@ async function visit(path) {
   );
   await screen.findByRole('heading', { level: 1 });
   await waitFor(() => expect(document.title).not.toBe(''));
-  if (path === '/projects/cafe-arabesque') await waitFor(() => expect(document.title).toMatch(/^Café Arabesque/i));
+  if (path === '/fr/projects/cafe-arabesque/') await waitFor(() => expect(document.title).toMatch(/^Café Arabesque/i));
   return document.title;
 }
 
@@ -59,10 +59,10 @@ describe('Seo : meta par route', () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it('aucun hreflang (langue absente de l URL), og:type website, canonical sans query', async () => {
+  it('hreflang fr/en/x-default, og:type website, canonical localise sans query', async () => {
     for (const r of ROUTES.filter((p) => p !== '/zzz-inconnue')) {
       await visit(r);
-      expect(head('link[rel="alternate"]'), r).toHaveLength(0);
+      expect(head('link[rel="alternate"]').map((l) => l.getAttribute('hreflang')).sort(), r).toEqual(['en', 'fr', 'x-default']);
       expect(head('meta[property="og:type"]'), r).toHaveLength(1);
       expect(head('meta[property="og:type"]')[0].getAttribute('content'), r).toBe('website');
       expect(head('link[rel="canonical"]'), r).toHaveLength(1);
@@ -78,31 +78,30 @@ describe('Seo : meta par route', () => {
   });
 
   it('slug de projet inconnu : 404 noindex', async () => {
-    await visit('/projects/nexiste-pas');
+    await visit('/fr/projects/nexiste-pas/');
     await waitFor(() => expect(robotsContent()).toMatch(/noindex/));
   });
 
   it('pages indexables : robots index', async () => {
-    await visit('/about');
+    await visit('/fr/about/');
     expect(robotsContent()).toMatch(/^index/);
   });
 
   it('sans VITE_SITE_URL : aucun canonical (pas de faux)', async () => {
     vi.stubEnv('VITE_SITE_URL', '');
-    await visit('/about');
+    await visit('/fr/about/');
     expect(head('link[rel="canonical"]')).toHaveLength(0);
     expect(head('link[rel="alternate"]')).toHaveLength(0);
   });
 
   it('le titre suit la langue (EN)', async () => {
-    localStorage.setItem('lang', 'en');
-    await visit('/about');
+    await visit('/en/about/');
     expect(document.title).toBe(META.about.en.title);
     expect(document.head.querySelector('meta[property="og:locale"]').getAttribute('content')).toBe('en_US');
   });
 
   it('nettoie le <head> au demontage', async () => {
-    await visit('/about');
+    await visit('/fr/about/');
     cleanup();
     expect(head('[data-seo]')).toHaveLength(0);
   });
@@ -133,16 +132,16 @@ describe('JSON-LD', () => {
   });
 
   it('la page Accueil publie un JSON-LD parseable de type Person', async () => {
-    await visit('/');
+    await visit('/fr/');
     expect(ld().map((d) => d['@type'])).toEqual(['Person']);
   });
 
   it('la page projet publie un CreativeWork fidele au snapshot', async () => {
-    await visit('/projects/cafe-arabesque');
+    await visit('/fr/projects/cafe-arabesque/');
     const work = ld().find((d) => d['@type'] === 'CreativeWork');
     const src = snapshot.find((p) => p.slug === 'cafe-arabesque');
     expect(work.name).toBe(src.title.fr);
-    expect(work.url).toBe(`${BASE}/projects/cafe-arabesque`);
+    expect(work.url).toBe(`${BASE}/fr/projects/cafe-arabesque/`);
     expect(work.sameAs).toEqual(src.repos);
     expect(work.keywords).toBe(src.stack.join(', '));
     expect(work.author.name).toBe('BEN AMARA Mohamed');
@@ -166,15 +165,15 @@ describe('sitemap et robots', () => {
   const robots = readFileSync(resolve(process.cwd(), 'public/robots.txt'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
-  it('sitemap a 9 projets egaux au snapshot', () => {
-    const slugs = locs.filter((l) => l.includes('/projects/')).map((l) => l.split('/projects/')[1]);
+  it('sitemap a 9 projets egaux au snapshot (par langue)', () => {
+    const slugs = locs.filter((l) => l.includes('/fr/projects/') && !l.endsWith('/fr/projects/')).map((l) => l.split('/projects/')[1].replace(/\/$/, ''));
     expect(slugs).toHaveLength(9);
     expect([...slugs].sort()).toEqual(snapshot.map((p) => p.slug).sort());
   });
 
   it('sitemap contient les pages statiques', () => {
-    for (const p of ['/about', '/projects', '/contact']) expect(locs.some((l) => l.endsWith(p))).toBe(true);
-    expect(locs.some((l) => /^https?:\/\/[^/]+\/$/.test(l) || /^https?:\/\/[^/]+$/.test(l))).toBe(true);
+    for (const l of ['fr', 'en']) for (const p of ['', 'about/', 'projects/', 'contact/']) expect(locs.some((x) => x.endsWith(`/${l}/${p}`)), `${l}/${p}`).toBe(true);
+    expect(locs.some((l) => /^https?:\/\/[^/]+\/?$/.test(l))).toBe(false); // la racine redirige : hors sitemap
   });
 
   it('robots.txt : seul /admin est interdit (le modele de gen-sitemap aussi), pointe le sitemap', () => {
@@ -184,7 +183,7 @@ describe('sitemap et robots', () => {
   });
 
   it('buildSitemap, buildRobots, resolveBase', () => {
-    expect(buildSitemap(['a', 'b'], BASE).match(/<loc>/g)).toHaveLength(6);
+    expect(buildSitemap(['a', 'b'], BASE).match(/<loc>/g)).toHaveLength(12);
     expect(buildRobots(BASE)).toContain(`Sitemap: ${BASE}/sitemap.xml`);
     expect(resolveBase('pas une url')).toBe('https://example.invalid');
     expect(resolveBase(`${BASE}/`)).toBe(BASE);
