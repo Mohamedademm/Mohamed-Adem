@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Link from '../i18n/LocalizedLink.jsx';
 import { ArrowLeft } from 'lucide-react';
-import { getProject, getProjects } from '../api/client.js';
+import { getProject, getProjects, getProjectSnapshot, getProjectsSnapshot } from '../api/client.js';
 import Button from '../components/ui/Button.jsx';
 import Tag from '../components/ui/Tag.jsx';
 import ExternalLink from '../components/projects/ExternalLink.jsx';
@@ -24,7 +24,7 @@ export default function ProjectDetail() {
   const { lang } = useI18n();
   const t = useT('projects');
   const tc = useT('common');
-  const [state, setState] = useState({ slug: null, project: undefined, all: [] });
+  const [state, setState] = useState(() => ({ slug, project: getProjectSnapshot(slug) ?? undefined, all: getProjectsSnapshot() }));
 
   useEffect(() => {
     const ctrl = new AbortController();

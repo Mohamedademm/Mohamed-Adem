@@ -4,7 +4,7 @@
 //  5. aucun 'example.invalid' dans dist.
 // `npm run build` reste le build dev/CI (hote factice tolere).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL, URL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
@@ -50,7 +50,8 @@ function fail(msg) {
 }
 
 function run(args, env) {
-  const r = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env, ...env } });
+  // cwd = client : Tailwind/PostCSS cherchent leur config depuis le repertoire courant (sinon CSS de production vide de styles).
+  const r = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: join(dirname(fileURLToPath(import.meta.url)), '../client'), env: { ...process.env, ...env } });
   if (r.status !== 0) fail(`commande en echec : node ${args.join(' ')}`);
 }
 
@@ -60,9 +61,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const prov = checkProvisional(PROVISIONAL, process.env.ALLOW_PROVISIONAL);
   if (!prov.ok) fail(prov.error);
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const env = { VITE_SITE_URL: url.base };
+  // D4 : ALLOW_PROVISIONAL=1 => build noindex (balise robots, Disallow: /, sitemap vide), jamais indexable.
+  const noindex = process.env.ALLOW_PROVISIONAL === '1';
+  const env = { VITE_SITE_URL: url.base, ...(noindex ? { VITE_NOINDEX: '1' } : {}) };
   run([join(root, 'node_modules/vite/bin/vite.js'), 'build', join(root, 'client')], env);
-  writeSeoFiles(join(root, 'client/dist'), url.base);
+  writeSeoFiles(join(root, 'client/dist'), url.base, { noindex });
+  run([join(root, 'scripts/prerender.mjs'), join(root, 'client/dist')], env);
   const hits = scanForbidden(join(root, 'client/dist'));
   if (hits.length) fail(`${FORBIDDEN_HOST} present dans dist : ${hits.join(', ')}`);
   process.stdout.write(`build:prod OK (${url.base})\n`);

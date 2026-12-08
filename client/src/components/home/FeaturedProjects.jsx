@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from '../../i18n/LocalizedLink.jsx';
-import { getProjects } from '../../api/client.js';
+import { getProjects, getProjectsSnapshot } from '../../api/client.js';
 import Provisional from '../../content/Provisional.jsx';
 import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
@@ -15,7 +15,7 @@ export const FEATURED_COUNT = 3;
 export default function FeaturedProjects() {
   const t = useT('home');
   const { lang } = useI18n();
-  const [projects, setProjects] = useState(null);
+  const [projects, setProjects] = useState(() => getProjectsSnapshot().slice(0, FEATURED_COUNT));
 
   useEffect(() => {
     const ctrl = new AbortController();

@@ -30,6 +30,13 @@ async function fetchJson(path, signal) {
   return res.json();
 }
 
+/** Snapshot du seed lu de facon synchrone : premier rendu identique cote serveur (prerendu) et cote navigateur (hydratation). */
+export const getProjectsSnapshot = () => byOrder(snapshot.map(sanitizeProject));
+export const getProjectSnapshot = (slug) => {
+  const local = snapshot.find((p) => p.slug === slug);
+  return local ? sanitizeProject(local) : null;
+};
+
 /** Projets : API si reponse OK et corps valide ; sinon (reseau, non-OK, corps invalide ou vide) snapshot du seed. */
 export async function getProjects({ signal } = {}) {
   try {

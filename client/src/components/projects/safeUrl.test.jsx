@@ -18,6 +18,8 @@ const evil = {
 vi.mock('../../api/client.js', () => ({
   getProject: vi.fn(async () => evil),
   getProjects: vi.fn(async () => [evil]),
+  getProjectSnapshot: () => null,
+  getProjectsSnapshot: () => [],
 }));
 
 import ProjectDetail from '../../pages/ProjectDetail.jsx';

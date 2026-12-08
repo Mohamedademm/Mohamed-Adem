@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from './I18nContext.jsx';
@@ -10,10 +11,13 @@ export default function LanguageToggle({ className }) {
   const { lang } = useI18n();
   const location = useLocation();
   const t = useT('common');
+  // Prerendu : le HTML statique n'a ni query ni ancre. Elles ne sont ajoutees au lien qu'apres le montage (hydratation sans ecart).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const next = LANGS.find((l) => l !== lang) ?? lang;
   return (
     <Link
-      to={switchLangPath(location, next)}
+      to={switchLangPath(mounted ? location : { pathname: location.pathname }, next)}
       hrefLang={next}
       lang={next}
       aria-label={t('lang.switch')}

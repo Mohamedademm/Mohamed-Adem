@@ -16,23 +16,31 @@ function initial() {
 
 /** Bascule sombre/clair, memorisee dans localStorage et appliquee via data-theme sur <html>. */
 export default function ThemeToggle({ labelToLight = 'Passer au theme clair', labelToDark = 'Passer au theme sombre', className }) {
-  const [theme, setTheme] = useState(initial);
+  // Premier rendu = sombre (celui du HTML prerendu) ; le theme memorise est lu au montage, jamais au rendu.
+  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const t = initial();
+    document.documentElement.dataset.theme = t;
+    setTheme(t);
+  }, []);
+
+  const apply = (next) => {
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(THEME_KEY, next);
     } catch {
       /* ignore */
     }
-  }, [theme]);
+  };
 
   const dark = theme === 'dark';
   return (
     <button
       type="button"
       aria-label={dark ? labelToLight : labelToDark}
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      onClick={() => apply(dark ? 'light' : 'dark')}
       className={clsx(
         'inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-surface text-text transition-colors duration-fast hover:border-accent',
         className,

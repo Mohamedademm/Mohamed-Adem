@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -48,18 +48,27 @@ describe('build:prod garde-fous', () => {
     expect(r.stderr).toMatch(/provisoire/);
   });
 
-  it('build:prod ecrit l hote reel dans dist sans toucher aux fichiers suivis (client/public)', () => {
+  it('build:prod (ALLOW_PROVISIONAL=1) : noindex partout, sitemap vide, pages prerendues, aucun fichier suivi modifie', () => {
     const root = fileURLToPath(new URL('../../../', import.meta.url));
     const status = () => spawnSync('git', ['status', '--porcelain', 'client/public'], { cwd: root, encoding: 'utf8' }).stdout;
     const before = status();
     const r = spawnSync(process.execPath, [script], { env: { ...process.env, VITE_SITE_URL: 'https://exemple.test', ALLOW_PROVISIONAL: '1' }, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     const dist = join(root, 'client/dist');
-    expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).toContain('https://exemple.test/en/about/');
+    // D4 : contenu provisoire autorise => rien n'est indexable (sitemap vide, Disallow: /, balise robots noindex, pas de canonical).
+    expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).not.toContain('<url>');
     expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).not.toContain('example.invalid');
+    const about = readFileSync(join(dist, 'en/about/index.html'), 'utf8');
+    expect(about).toContain('name="robots" content="noindex, follow"');
+    expect(about).not.toContain('rel="canonical"');
+    expect(about).not.toContain('example.invalid');
+    expect(readFileSync(join(dist, '404.html'), 'utf8')).toContain('noindex');
     expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('Sitemap: https://exemple.test/sitemap.xml');
     // Le build ne doit rien changer : l'etat avant et apres est identique (propre apres commit, ou modifs en cours).
     expect(status()).toBe(before);
-    expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('Disallow: /admin');
+    expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('User-agent: *\nDisallow: /\n');
+    // Le CSS de production contient les utilitaires Tailwind (le build tourne depuis client/, ou la config est trouvee).
+    const css = readdirSync(join(dist, 'assets')).find((f) => f.endsWith('.css'));
+    expect(statSync(join(dist, 'assets', css)).size).toBeGreaterThan(15000);
   }, 120000);
 });

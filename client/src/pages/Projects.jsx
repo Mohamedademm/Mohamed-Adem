@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getProjects } from '../api/client.js';
+import { getProjects, getProjectsSnapshot } from '../api/client.js';
 import { BentoGrid, BentoItem } from '../components/ui/BentoGrid.jsx';
 import ProjectCard from '../components/projects/ProjectCard.jsx';
 import TechFilter from '../components/projects/TechFilter.jsx';
@@ -12,8 +12,11 @@ import { useT } from '../i18n/useT.js';
 export default function Projects() {
   const t = useT('projects');
   const [params, setParams] = useSearchParams();
-  const [projects, setProjects] = useState(null);
+  // Premier rendu = snapshot (meme HTML que le prerendu) ; l'API le remplace ensuite. Le filtre ?tech= ne s'applique qu'apres le montage.
+  const [projects, setProjects] = useState(getProjectsSnapshot);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const ctrl = new AbortController();
     getProjects({ signal: ctrl.signal })
@@ -24,7 +27,7 @@ export default function Projects() {
 
   const techs = useMemo(() => (projects ? collectTechs(projects) : []), [projects]);
   // Les technos inconnues de l'URL sont ignorees (lien ancien ou modifie a la main).
-  const selected = useMemo(() => parseTechParam(params.get('tech')).filter((s) => techs.includes(s)), [params, techs]);
+  const selected = useMemo(() => (mounted ? parseTechParam(params.get('tech')) : []).filter((s) => techs.includes(s)), [params, techs, mounted]);
   const shown = useMemo(() => (projects ? filterProjects(projects, selected) : []), [projects, selected]);
 
   const setSelected = (list) => {

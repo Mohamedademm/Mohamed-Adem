@@ -85,15 +85,17 @@ describe('prefixe "Texte provisoire" reserve a DEV', () => {
 
 describe('Seo de la page projet pendant le chargement', () => {
   it('titre et robots definis des le chargement (noindex), puis metas du projet', async () => {
+    // Slug absent du snapshot (projet cree depuis l'admin) : pas de premier rendu synchrone, donc un vrai etat de chargement.
+    const fresh = { slug: 'nouveau-cafe', order: 99, title: { fr: 'Café neuf', en: 'New cafe' }, summary: { fr: 'Résumé', en: 'Summary' }, stack: ['React'] };
     const pending = [];
-    vi.stubGlobal('fetch', vi.fn(() => new Promise((_, rej) => pending.push(() => rej(new TypeError('offline'))))));
-    await renderAt('/fr/projects/cafe-arabesque');
+    vi.stubGlobal('fetch', vi.fn((url) => new Promise((res) => pending.push(() => res(new Response(JSON.stringify(String(url).endsWith('/api/projects') ? { items: [fresh] } : { project: fresh }), { status: 200 }))))));
+    await renderAt('/fr/projects/nouveau-cafe');
     await screen.findByText('Chargement du projet…', {}, SLOW);
     const robots = () => document.head.querySelector('meta[name="robots"]')?.getAttribute('content');
     expect(document.title).toMatch(/Projets/);
     expect(robots()).toBe('noindex, follow');
     pending.forEach((f) => f());
-    await screen.findByRole('heading', { level: 1, name: /Caf/ }, SLOW);
+    await screen.findByRole('heading', { level: 1, name: /Café neuf/ }, SLOW);
     await vi.waitFor(() => expect(robots()).toBe('index, follow'));
     expect(document.title).not.toMatch(/^Projets/);
   });
