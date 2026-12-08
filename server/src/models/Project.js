@@ -16,6 +16,7 @@ const projectSchema = new mongoose.Schema(
     demo: { type: { type: String, enum: ['live', 'video', 'none'], default: 'none' }, url: String },
     media: [{ url: String, alt: bi }],
     featured: { type: Boolean, default: false },
+    published: { type: Boolean, default: true },
     order: { type: Number, default: 0, index: true },
     toConfirm: { type: Boolean, default: false },
   },

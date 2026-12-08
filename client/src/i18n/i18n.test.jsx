@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import '../admin/registerLocales.js';
 import { CATALOG, LANGS, NAMESPACES } from './catalog.js';
 import { I18nProvider, LANG_KEY, useI18n } from './I18nContext.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
@@ -46,7 +47,7 @@ describe('parite des cles fr/en', () => {
     }
   });
 
-  it('chaque fichier de locales est branche dans le catalogue (5 namespaces x 2 langues)', () => {
+  it('chaque fichier de locales est branche dans le catalogue (namespaces x 2 langues)', () => {
     const names = Object.keys(localeFiles).map((p) => p.split('/').pop()).sort();
     const expected = NAMESPACES.flatMap((ns) => LANGS.map((l) => `${ns}.${l}.js`)).sort();
     expect(names).toEqual(expected);

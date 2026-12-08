@@ -26,6 +26,10 @@ export function createApp({ env, register } = {}) {
       message: { error: { code: 'RATE_LIMITED', message: 'Too many requests' } },
     }),
   );
+  app.use('/api', (_req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {

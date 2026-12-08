@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import { bilingual, githubRepoUrlSchema, httpUrlSchema, slugSchema } from './common.js';
 
+/** Slugs that would collide with API sub-routes (/api/projects/admin, /import-github). */
+export const RESERVED_SLUGS = ['admin', 'import-github'];
+
 export const projectCreateSchema = z
   .object({
-    slug: slugSchema,
+    slug: slugSchema.refine((s) => !RESERVED_SLUGS.includes(s), 'slug is reserved'),
     title: bilingual(120),
     summary: bilingual(500),
     problem: bilingual(2000),
@@ -21,6 +24,8 @@ export const projectCreateSchema = z
       .max(20)
       .default([]),
     featured: z.boolean().default(false),
+    // false = draft: hidden from every public route. Default true keeps seeded projects public.
+    published: z.boolean().default(true),
     order: z.number().int().min(0).max(10000).default(0),
     toConfirm: z.boolean().default(false),
   })

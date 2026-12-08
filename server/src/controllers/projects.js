@@ -54,6 +54,24 @@ export function createProjectsController(repos) {
   };
 
   return {
+    async listAdmin(req, res) {
+      if (Object.keys(req.query ?? {}).length > 0) {
+        return fail(res, 400, 'INVALID_FILTER', 'Unknown query parameter');
+      }
+      const items = await projects.list({ includeDrafts: true });
+      res.set('Cache-Control', 'no-store');
+      return res.json({ items: items.map(toAdmin) });
+    },
+
+    async getAdmin(req, res) {
+      const slug = parseSlug(req, res);
+      if (slug === null) return undefined;
+      const p = await projects.getBySlug(slug, { includeDrafts: true });
+      if (!p) return fail(res, 404, 'NOT_FOUND', 'Project not found');
+      res.set('Cache-Control', 'no-store');
+      return res.json({ project: toAdmin(p) });
+    },
+
     async list(req, res) {
       const q = req.query ?? {};
       const keys = Object.keys(q);
@@ -70,7 +88,7 @@ export function createProjectsController(repos) {
         }
         tech = q.tech;
       }
-      const items = await projects.list({ tech });
+      const items = await projects.list({ tech, includeDrafts: false });
       return res.json({ items: items.map(toPublic) });
     },
 

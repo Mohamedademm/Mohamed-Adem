@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { messageInputSchema } from '../schemas/message.js';
+import { messageIdSchema, messageInputSchema, messagePatchSchema } from '../schemas/message.js';
 
 export const CONTACT_LIMIT = 3;
 export const CONTACT_WINDOW_MS = 60 * 60 * 1000;
@@ -42,6 +42,23 @@ export function createContactController({ env, repos, now = () => Date.now() }) 
     return run;
   };
 
+  const toMessage = (m) => ({
+    id: String(m._id),
+    name: m.name,
+    email: m.email,
+    subject: m.subject,
+    body: m.body,
+    read: Boolean(m.read),
+    createdAt: m.createdAt,
+  });
+  const notFound = (res) =>
+    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Message not found' } });
+  // Malformed ids answer exactly like unknown ones (no format oracle).
+  const parseId = (req) => {
+    const r = messageIdSchema.safeParse(req.params.id);
+    return r.success ? r.data : null;
+  };
+
   return {
     async submit(req, res) {
       const raw = req.body;
@@ -76,21 +93,43 @@ export function createContactController({ env, repos, now = () => Date.now() }) 
     async list(req, res) {
       const limit = clampInt(req.query?.limit, 1, MAX_PAGE_SIZE, DEFAULT_PAGE_SIZE);
       const page = clampInt(req.query?.page, 1, 1_000_000, 1);
-      const items = await repos.messages.list({ skip: (page - 1) * limit, limit });
+      const [items, total, unread] = await Promise.all([
+        repos.messages.list({ skip: (page - 1) * limit, limit }),
+        repos.messages.count(),
+        repos.messages.countUnread(),
+      ]);
       res.set('Cache-Control', 'no-store');
-      res.json({
-        page,
-        limit,
-        messages: items.map((m) => ({
-          id: String(m._id),
-          name: m.name,
-          email: m.email,
-          subject: m.subject,
-          body: m.body,
-          read: Boolean(m.read),
-          createdAt: m.createdAt,
-        })),
-      });
+      res.json({ page, limit, total, unread, messages: items.map(toMessage) });
+    },
+
+    async get(req, res) {
+      const id = parseId(req);
+      const m = id === null ? null : await repos.messages.getById(id);
+      if (!m) return notFound(res);
+      res.set('Cache-Control', 'no-store');
+      return res.json({ message: toMessage(m) });
+    },
+
+    async patch(req, res) {
+      const id = parseId(req);
+      if (id === null) return notFound(res);
+      const parsed = messagePatchSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid request body', fields: fieldErrors(parsed.error) },
+        });
+      }
+      const m = await repos.messages.setRead(id, parsed.data.read);
+      if (!m) return notFound(res);
+      res.set('Cache-Control', 'no-store');
+      return res.json({ message: toMessage(m) });
+    },
+
+    async remove(req, res) {
+      const id = parseId(req);
+      const ok = id === null ? false : await repos.messages.remove(id);
+      if (!ok) return notFound(res);
+      return res.json({ ok: true });
     },
   };
 }

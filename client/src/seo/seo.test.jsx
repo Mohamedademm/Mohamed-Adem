@@ -177,8 +177,9 @@ describe('sitemap et robots', () => {
     expect(locs.some((l) => /^https?:\/\/[^/]+\/$/.test(l) || /^https?:\/\/[^/]+$/.test(l))).toBe(true);
   });
 
-  it('robots.txt : pas de Disallow, pointe le sitemap', () => {
-    expect(robots).not.toMatch(/Disallow:\s*\S/);
+  it('robots.txt : seul /admin est interdit (le modele de gen-sitemap aussi), pointe le sitemap', () => {
+    expect([...robots.matchAll(/^Disallow:\s*(\S+)$/gm)].map((m) => m[1])).toEqual(['/admin']);
+    expect(buildRobots(BASE)).toContain('Disallow: /admin\n');
     expect(robots).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
   });
 

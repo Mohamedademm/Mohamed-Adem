@@ -19,15 +19,19 @@ export async function createMongoRepositories() {
 
   return {
     projects: {
-      async list({ tech } = {}) {
+      async list({ tech, includeDrafts = false } = {}) {
         if (tech !== undefined && typeof tech !== 'string') {
           throw new RepositoryError('BAD_FILTER', 'tech must be a string');
         }
         const filter = tech === undefined ? {} : { stack: new RegExp(`^${escapeRegex(tech)}$`, 'i') };
+        // Documents created before `published` existed have no field: they stay public.
+        if (!includeDrafts) filter.published = { $ne: false };
         return (await Project.find(filter).sort({ order: 1 })).map(plain);
       },
-      async getBySlug(slug) {
-        return plain(await Project.findOne({ slug: String(slug) }));
+      async getBySlug(slug, { includeDrafts = false } = {}) {
+        const filter = { slug: String(slug) };
+        if (!includeDrafts) filter.published = { $ne: false };
+        return plain(await Project.findOne(filter));
       },
       async create(data) {
         try {
@@ -60,6 +64,23 @@ export async function createMongoRepositories() {
       },
       async countSince(ipHash, since) {
         return Message.countDocuments({ ipHash: String(ipHash), createdAt: { $gte: since } });
+      },
+      async count() {
+        return Message.countDocuments({});
+      },
+      async countUnread() {
+        return Message.countDocuments({ read: { $ne: true } });
+      },
+      async getById(id) {
+        return plain(await Message.findOne({ _id: String(id) }));
+      },
+      async setRead(id, read) {
+        return plain(
+          await Message.findOneAndUpdate({ _id: String(id) }, { $set: { read: Boolean(read) } }, { new: true }),
+        );
+      },
+      async remove(id) {
+        return (await Message.deleteOne({ _id: String(id) })).deletedCount > 0;
       },
     },
     admins: {

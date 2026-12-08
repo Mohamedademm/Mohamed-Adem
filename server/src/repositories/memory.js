@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 const clone = (v) => structuredClone(v);
 
@@ -20,18 +20,19 @@ export function createMemoryRepositories() {
 
   return {
     projects: {
-      async list({ tech } = {}) {
+      async list({ tech, includeDrafts = false } = {}) {
         if (tech !== undefined && typeof tech !== 'string') {
           throw new RepositoryError('BAD_FILTER', 'tech must be a string');
         }
         return [...projects.values()]
+          .filter((p) => includeDrafts || p.published !== false)
           .filter((p) => tech === undefined || p.stack.some((s) => s.toLowerCase() === tech.toLowerCase()))
           .sort((a, b) => a.order - b.order)
           .map(clone);
       },
-      async getBySlug(slug) {
+      async getBySlug(slug, { includeDrafts = false } = {}) {
         const p = projects.get(slug);
-        return p ? clone(p) : null;
+        return p && (includeDrafts || p.published !== false) ? clone(p) : null;
       },
       async create(data) {
         if (projects.has(data.slug)) throw new RepositoryError('DUPLICATE_SLUG', 'slug already exists');
@@ -58,7 +59,7 @@ export function createMemoryRepositories() {
     },
     messages: {
       async create({ name, email, subject, body, ipHash }) {
-        const doc = { _id: randomUUID(), name, email, subject, body, ipHash, read: false, createdAt: new Date() };
+        const doc = { _id: randomBytes(12).toString('hex'), name, email, subject, body, ipHash, read: false, createdAt: new Date() };
         messages.push(doc);
         return clone(doc);
       },
@@ -67,6 +68,28 @@ export function createMemoryRepositories() {
       },
       async countSince(ipHash, since) {
         return messages.filter((m) => m.ipHash === ipHash && m.createdAt >= since).length;
+      },
+      async count() {
+        return messages.length;
+      },
+      async countUnread() {
+        return messages.filter((m) => !m.read).length;
+      },
+      async getById(id) {
+        const m = messages.find((x) => x._id === String(id));
+        return m ? clone(m) : null;
+      },
+      async setRead(id, read) {
+        const m = messages.find((x) => x._id === String(id));
+        if (!m) return null;
+        m.read = Boolean(read);
+        return clone(m);
+      },
+      async remove(id) {
+        const i = messages.findIndex((x) => x._id === String(id));
+        if (i < 0) return false;
+        messages.splice(i, 1);
+        return true;
       },
     },
     admins: {

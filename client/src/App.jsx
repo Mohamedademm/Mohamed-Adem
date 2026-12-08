@@ -12,6 +12,8 @@ const Projects = lazy(() => import('./pages/Projects.jsx'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+// Administration : un seul chunk separe, hors Layout public, jamais lie depuis le site public.
+const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 // Page de demonstration du design system : reservee au developpement (import dynamique garde par DEV,
 // donc absente du build de production). Elle porte son propre cadre : hors de <Layout>.
 const DesignDemo = import.meta.env.DEV ? lazy(() => import('./pages/DesignDemo.jsx')) : null;
@@ -41,6 +43,7 @@ export default function App() {
   return (
     <I18nProvider>
       <Routes>
+        <Route path="/admin/*" element={page(<AdminRoutes />)} />
         <Route element={<Layout />}>
           <Route path="/" element={page(<Home />)} />
           <Route path="/about" element={page(<About />)} />

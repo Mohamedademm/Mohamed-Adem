@@ -10,3 +10,9 @@ export const messageInputSchema = z
     website: z.string().max(200).optional(),
   })
   .strict();
+
+/** Message ids are 24-hex strings (Mongo ObjectId; the memory fake uses the same format). */
+export const messageIdSchema = z.string().regex(/^[0-9a-f]{24}$/i);
+
+/** Admin PATCH: the read flag and nothing else. */
+export const messagePatchSchema = z.object({ read: z.boolean() }).strict();

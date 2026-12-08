@@ -11,9 +11,18 @@ import contactEn from '../locales/contact.en.js';
 
 export const LANGS = ['fr', 'en'];
 export const DEFAULT_LANG = 'fr';
-export const NAMESPACES = ['common', 'home', 'about', 'projects', 'contact'];
+export const NAMESPACES = ['common', 'home', 'about', 'projects', 'contact', 'admin'];
 
 export const CATALOG = {
-  fr: { common: commonFr, home: homeFr, about: aboutFr, projects: projectsFr, contact: contactFr },
-  en: { common: commonEn, home: homeEn, about: aboutEn, projects: projectsEn, contact: contactEn },
+  fr: { common: commonFr, home: homeFr, about: aboutFr, projects: projectsFr, contact: contactFr, admin: {} },
+  en: { common: commonEn, home: homeEn, about: aboutEn, projects: projectsEn, contact: contactEn, admin: {} },
 };
+
+/**
+ * Le namespace "admin" n'est pas dans le bundle public : il est enregistre par le chunk admin
+ * (admin/registerLocales.js, importe par AuthContext) avant tout rendu de page admin.
+ */
+export function registerNamespace(namespace, { fr, en }) {
+  CATALOG.fr[namespace] = fr;
+  CATALOG.en[namespace] = en;
+}

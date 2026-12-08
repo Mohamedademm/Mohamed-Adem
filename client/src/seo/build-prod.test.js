@@ -58,7 +58,8 @@ describe('build:prod garde-fous', () => {
     expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).toContain('https://exemple.test/about');
     expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).not.toContain('example.invalid');
     expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('Sitemap: https://exemple.test/sitemap.xml');
-    expect(before).toBe('');
-    expect(status()).toBe('');
+    // Le build ne doit rien changer : l'etat avant et apres est identique (propre apres commit, ou modifs en cours).
+    expect(status()).toBe(before);
+    expect(readFileSync(join(dist, 'robots.txt'), 'utf8')).toContain('Disallow: /admin');
   }, 120000);
 });

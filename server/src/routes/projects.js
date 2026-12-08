@@ -10,6 +10,9 @@ export function createProjectsRouter({ env, repos }) {
   const admin = [requireAdmin(env), csrf(env)];
 
   router.get('/', ctrl.list);
+  // Before '/:slug' ('admin' is also a reserved slug).
+  router.get('/admin', ...admin, ctrl.listAdmin);
+  router.get('/admin/:slug', ...admin, ctrl.getAdmin);
   router.get('/:slug', ctrl.get);
   router.post('/', ...admin, ctrl.create);
   router.put('/:slug', ...admin, ctrl.update);

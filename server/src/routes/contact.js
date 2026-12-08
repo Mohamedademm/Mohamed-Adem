@@ -8,6 +8,10 @@ export function createContactRouter({ env, repos, now }) {
   const router = Router();
   const ctrl = createContactController({ env, repos, now });
   router.post('/contact', csrf(env), ctrl.submit);
-  router.get('/messages', requireAdmin(env), ctrl.list);
+  const admin = [requireAdmin(env), csrf(env)];
+  router.get('/messages', ...admin, ctrl.list);
+  router.get('/messages/:id', ...admin, ctrl.get);
+  router.patch('/messages/:id', ...admin, ctrl.patch);
+  router.delete('/messages/:id', ...admin, ctrl.remove);
   return router;
 }

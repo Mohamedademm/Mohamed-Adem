@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -69,16 +69,16 @@ describe('auth', () => {
     expect(wrong.headers['set-cookie']).toBeUndefined();
   });
 
-  it('unknown email still runs a bcrypt compare (no timing shortcut)', async () => {
+  it('unknown email still runs a bcrypt compare at the configured cost (no timing shortcut)', async () => {
     const app = makeApp();
-    const t = async (body) => {
-      const s = performance.now();
-      await login(app, body);
-      return performance.now() - s;
-    };
-    // cost-4 hash is fast; the dummy hash (cost 10) must make the unknown path NOT faster.
-    const unknown = await t({ email: 'ghost@example.test', password: 'x-x-x-x' });
-    expect(unknown).toBeGreaterThan(20);
+    const spy = vi.spyOn(bcrypt, 'compare');
+    try {
+      await login(app, { email: 'ghost@example.test', password: 'x-x-x-x' });
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(bcrypt.getRounds(spy.mock.calls[0][1])).toBe(bcrypt.getRounds(HASH));
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('jwt alg none is rejected', async () => {
