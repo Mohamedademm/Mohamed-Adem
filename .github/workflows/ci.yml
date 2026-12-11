@@ -33,3 +33,25 @@ jobs:
       - run: npm ci
       - name: Audit runtime dependencies (high and above)
         run: npm audit --omit=dev --audit-level=high
+
+  prod-build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SITE_URL: https://portfolio-ci.test
+      ALLOW_PROVISIONAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build de production (build + prerendu + sitemap + verify-dist)
+        run: npm run build:prod
+      - name: Le build ne modifie aucun fichier suivi
+        run: git diff --exit-code
+      - name: Pas de fichier non suivi hors dist
+        run: test -z "$(git status --porcelain)"
+      - name: build:prod doit echouer sans VITE_SITE_URL
+        run: |
+          if env -u VITE_SITE_URL npm run build:prod; then echo "build:prod aurait du echouer"; exit 1; fi

@@ -48,12 +48,19 @@ describe('build:prod garde-fous', () => {
     expect(r.stderr).toMatch(/provisoire/);
   });
 
-  it('build:prod (ALLOW_PROVISIONAL=1) : noindex partout, sitemap vide, pages prerendues, aucun fichier suivi modifie', () => {
+  it('build:prod echoue sans VITE_SITE_URL', () => {
+    const r = runScript({});
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('VITE_SITE_URL est obligatoire');
+  });
+
+  it('build:prod ne modifie aucun fichier suivi (ALLOW_PROVISIONAL=1 : noindex partout, sitemap vide, pages prerendues, verify-dist vert)', () => {
     const root = fileURLToPath(new URL('../../../', import.meta.url));
-    const status = () => spawnSync('git', ['status', '--porcelain', 'client/public'], { cwd: root, encoding: 'utf8' }).stdout;
+    const status = () => spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).stdout;
     const before = status();
     const r = spawnSync(process.execPath, [script], { env: { ...process.env, VITE_SITE_URL: 'https://exemple.test', ALLOW_PROVISIONAL: '1' }, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('build:prod OK');
     const dist = join(root, 'client/dist');
     // D4 : contenu provisoire autorise => rien n'est indexable (sitemap vide, Disallow: /, balise robots noindex, pas de canonical).
     expect(readFileSync(join(dist, 'sitemap.xml'), 'utf8')).not.toContain('<url>');

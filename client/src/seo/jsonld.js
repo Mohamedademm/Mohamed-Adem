@@ -1,5 +1,6 @@
 import { PROFILE } from '../content/profile.js';
 import { siteUrl } from './site.js';
+import { safeHttpUrl } from '../content/safeUrl.js';
 import { pageUrl } from './urls.js';
 
 // Technologies connues (aucun jobTitle, e-mail, telephone, employeur ni diplome : non fournis, donc non inventes).
@@ -14,7 +15,7 @@ export function personLd() {
     name: PROFILE.name,
     url: base || undefined,
     knowsAbout: [...KNOWN_SKILLS],
-    sameAs: PROFILE.social.map((s) => s.url),
+    sameAs: PROFILE.social.map((s) => safeHttpUrl(s.url)).filter(Boolean),
   };
 }
 
@@ -28,7 +29,7 @@ export function projectLd(project, lang) {
     inLanguage: lang,
     url: base ? pageUrl(base, lang, `/projects/${project.slug}`) : undefined,
     keywords: project.stack?.length ? project.stack.join(', ') : undefined,
-    sameAs: project.repos?.length ? [...project.repos] : undefined,
+    sameAs: project.repos?.map(safeHttpUrl).filter(Boolean).length ? project.repos.map(safeHttpUrl).filter(Boolean) : undefined,
     author: { '@type': 'Person', name: PROFILE.name, ...(base ? { '@id': `${base}/#person` } : {}) },
   };
 }

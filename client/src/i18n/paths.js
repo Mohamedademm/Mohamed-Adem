@@ -21,6 +21,8 @@ export function localize(lang, to) {
 
 /** Meme page dans une autre langue, query et hash conserves. */
 export function switchLangPath(location, next) {
-  const { rest } = splitLangPath(location.pathname);
+  const { lang, rest } = splitLangPath(location.pathname);
+  // Chemin sans prefixe de langue (404) : pas de page equivalente, on vise l accueil de la langue cible.
+  if (!lang) return localize(next, '/');
   return `${localize(next, rest)}${location.search ?? ''}${location.hash ?? ''}`;
 }

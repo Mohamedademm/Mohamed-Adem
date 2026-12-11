@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "build:prod": "node scripts/build-prod.mjs"
+    "build:prod": "node scripts/build-prod.mjs",
+    "verify:dist": "node scripts/verify-dist.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

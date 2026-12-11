@@ -1,7 +1,7 @@
 // Build de production : `npm run build:prod`. Echoue (code 1) si une condition de publication manque.
 //  1. VITE_SITE_URL obligatoire (https, pas example.invalid) ; 2. registre provisoire vide (sauf ALLOW_PROVISIONAL=1) ;
 //  3. build client ; 4. ecrit sitemap/robots avec l'hote reel DANS client/dist (aucun fichier suivi modifie) ;
-//  5. aucun 'example.invalid' dans dist.
+//  5. aucun 'example.invalid' dans dist ; 6. verify-dist (hors ligne) : pages, canonical/hreflang, noindex, liens, sitemap, robots, og:image.
 // `npm run build` reste le build dev/CI (hote factice tolere).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { writeSeoFiles } from './gen-sitemap.mjs';
 import { PROVISIONAL } from '../client/src/content/provisional.js';
+import { readSlugs, verifyDist } from './verify-dist.mjs';
 
 export const FORBIDDEN_HOST = 'example.invalid';
 
@@ -69,5 +70,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   run([join(root, 'scripts/prerender.mjs'), join(root, 'client/dist')], env);
   const hits = scanForbidden(join(root, 'client/dist'));
   if (hits.length) fail(`${FORBIDDEN_HOST} present dans dist : ${hits.join(', ')}`);
+  const errs = verifyDist(join(root, 'client/dist'), { base: url.base, noindex, slugs: readSlugs(root) });
+  if (errs.length) fail(`verify-dist : ${errs.length} violation(s) : ` + errs.slice(0, 30).map((e) => `[${e.rule}] ${e.file} ${e.detail}`).join(' ; '));
   process.stdout.write(`build:prod OK (${url.base})\n`);
 }
