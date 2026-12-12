@@ -12,7 +12,7 @@ export default {
   'nav.contact': 'Contact',
   'theme.toLight': 'Passer au thème clair',
   'theme.toDark': 'Passer au thème sombre',
-  'lang.switch': 'Passer en anglais (EN)',
+  'lang.switch': 'Switch to English (EN)',
   'lang.target': 'EN',
   'og.alt': 'BEN AMARA Mohamed : portfolio, sites web, applications et objets connectés',
   'footer.label': 'Pied de page',

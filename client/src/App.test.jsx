@@ -86,12 +86,12 @@ describe('App : navigation et langue', () => {
 
   it('la bascule EN traduit le cadre, le contenu et html lang vers la meme page (URL /en/about/)', async () => {
     renderAt('/fr/about/');
-    fireEvent.click(screen.getByRole('link', { name: /anglais/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Switch to English/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(localStorage.getItem('lang')).toBe('en');
-    expect(screen.getByRole('link', { name: /french/i })).toHaveAttribute('href', '/fr/about/');
+    expect(screen.getByRole('link', { name: /Passer en fran/i })).toHaveAttribute('href', '/fr/about/');
   });
 
   it('le detail projet suit la langue du titre (snapshot) et le lien d evitement cible main', async () => {

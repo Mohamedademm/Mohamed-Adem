@@ -64,7 +64,7 @@ export default function Layout() {
       <a
         href="#contenu"
         onClick={skip}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-contrast"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-touch focus:items-center focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-contrast"
       >
         {t('skip')}
       </a>

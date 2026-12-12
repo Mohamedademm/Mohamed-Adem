@@ -38,7 +38,23 @@ export default function Nav({
         <a href={brandHref} className={clsx(linkCls, 'font-display font-bold')}>
           {brand}
         </a>
-        <div className="flex items-center gap-2 md:order-last">
+        {/* DOM = ordre visuel a md (marque, liens, actions). Sous md, order-last place le menu replie sous la barre. */}
+        <ul
+          id={menuId}
+          className={clsx(
+            'order-last m-0 w-full list-none flex-col gap-1 p-0 pb-3 md:order-none md:flex md:w-auto md:flex-row md:pb-0',
+            open ? 'flex' : 'hidden',
+          )}
+        >
+          {links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} aria-current={l.href === currentHref ? 'page' : undefined} className={linkCls} onClick={() => setOpen(false)}>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-2">
           {actions}
           <button
             ref={toggleRef}
@@ -52,18 +68,6 @@ export default function Nav({
             {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
           </button>
         </div>
-        <ul
-          id={menuId}
-          className={clsx('m-0 w-full list-none flex-col gap-1 p-0 pb-3 md:flex md:w-auto md:flex-row md:pb-0', open ? 'flex' : 'hidden')}
-        >
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} aria-current={l.href === currentHref ? 'page' : undefined} className={linkCls} onClick={() => setOpen(false)}>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </nav>
   );

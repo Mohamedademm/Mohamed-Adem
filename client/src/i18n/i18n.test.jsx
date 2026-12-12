@@ -87,7 +87,7 @@ describe('I18nProvider', () => {
         </I18nProvider>
       </MemoryRouter>,
     );
-    const link = screen.getByRole('link', { name: /anglais/i });
+    const link = screen.getByRole('link', { name: /Switch to English/ });
     expect(link.getAttribute('aria-label')).toContain('EN');
     expect(link).toHaveAttribute('href', '/en/about/?tech=React');
     expect(link).toHaveAttribute('hreflang', 'en');

@@ -109,7 +109,7 @@ export default function ContactForm() {
         {label}
       </label>
       {control}
-      <p id={`contact-${name}-error`} aria-live="polite" className="m-0 min-h-[1.25rem] text-sm text-danger">
+      <p id={`contact-${name}-error`} className="m-0 min-h-[1.25rem] text-sm text-danger">
         {errors[name] ? t(errors[name]) : ''}
       </p>
     </div>
@@ -119,7 +119,7 @@ export default function ContactForm() {
     <form onSubmit={onSubmit} noValidate aria-busy={sending} className="flex flex-col gap-3">
       <p className="m-0 text-muted">{t('form.required')}</p>
       {row('name', t('label.name'), <input type="text" autoComplete="name" {...props('name')} />)}
-      {row('email', t('label.email'), <input type="email" autoComplete="email" inputMode="email" {...props('email')} />)}
+      {row('email', t('label.email'), <input type="email" autoComplete="email" inputMode="email" spellCheck={false} {...props('email')} />)}
       {row('subject', t('label.subject'), <input type="text" autoComplete="off" {...props('subject')} />)}
       {row('body', t('label.body'), <textarea rows={7} autoComplete="off" {...props('body')} />)}
 
@@ -130,7 +130,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <Button type="submit" disabled={sending}>
+        <Button type="submit" aria-disabled={sending || undefined} className={sending ? 'cursor-wait opacity-70' : undefined}>
           {sending ? t('sending') : t('submit')}
         </Button>
       </div>

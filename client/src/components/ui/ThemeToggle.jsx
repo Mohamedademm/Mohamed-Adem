@@ -11,7 +11,12 @@ function initial() {
   } catch {
     /* stockage indisponible */
   }
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  try {
+    if (window.matchMedia?.('(prefers-color-scheme: light)').matches) return 'light';
+  } catch {
+    /* matchMedia indisponible */
+  }
+  return 'dark';
 }
 
 /** Bascule sombre/clair, memorisee dans localStorage et appliquee via data-theme sur <html>. */

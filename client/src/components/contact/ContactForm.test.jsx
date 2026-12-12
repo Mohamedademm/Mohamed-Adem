@@ -73,7 +73,7 @@ describe('Contact : envoi', () => {
     await waitFor(() => expect(email).toHaveAttribute('aria-invalid', 'true'));
     const errEl = document.getElementById(email.getAttribute('aria-describedby'));
     expect(errEl).toHaveTextContent(fr['error.server']);
-    expect(errEl).toHaveAttribute('aria-live', 'polite');
+    expect(errEl).not.toHaveAttribute('aria-live');
     expect(screen.getByLabelText(fr['label.body'])).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText(fr['label.name'])).not.toHaveAttribute('aria-invalid');
     expect(screen.getByRole('status')).toHaveTextContent(fr['status.invalid']);
@@ -121,7 +121,7 @@ describe('Contact : anti double envoi', () => {
     fireEvent.submit(form); // second envoi avant tout re-rendu
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const btn = await screen.findByRole('button', { name: fr.sending });
-    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-disabled', 'true');
     resolve(json(201, { ok: true }));
     expect(await screen.findByText(fr['status.success'])).toBeInTheDocument();
     expect(screen.getByRole('button', { name: fr.submit })).toBeEnabled();
@@ -190,5 +190,65 @@ describe('Contact : page', () => {
     vi.stubEnv('DEV', false);
     setup();
     expect(document.querySelector('[data-provisional]')).toBeNull();
+  });
+});
+
+describe('Contact : accessibilite T8.6', () => {
+  const focusBtn = () => {
+    const b = screen.getByRole('button', { name: fr.submit });
+    b.focus();
+    return b;
+  };
+  it('garde le focus apres succes', async () => {
+    fetchMock.mockResolvedValue(json(201, { ok: true }));
+    setup();
+    fill();
+    const b = focusBtn();
+    fireEvent.submit(b.closest('form'));
+    await screen.findByText(fr['status.success']);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(b).toHaveFocus();
+  });
+  it.each([[429, 'status.rate'], [500, 'status.server']])('garde le focus apres %i', async (code, key) => {
+    fetchMock.mockResolvedValue(json(code, {}));
+    setup();
+    fill();
+    const b = focusBtn();
+    fireEvent.submit(b.closest('form'));
+    await screen.findByText(fr[key]);
+    expect(b).toHaveFocus();
+  });
+  it('le bouton n\'est jamais disabled pendant l\'envoi (le focus ne saute pas)', async () => {
+    let resolve;
+    fetchMock.mockReturnValue(new Promise((r) => (resolve = r)));
+    setup();
+    fill();
+    const b = focusBtn();
+    fireEvent.submit(b.closest('form'));
+    const sending = await screen.findByRole('button', { name: fr.sending });
+    expect(sending).not.toHaveAttribute('disabled');
+    expect(sending).toHaveFocus();
+    resolve(json(201, { ok: true }));
+    await screen.findByText(fr['status.success']);
+  });
+  it('n\'envoie qu\'une fois en double clic', async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    setup();
+    fill();
+    submit();
+    const b = await screen.findByRole('button', { name: fr.sending });
+    fireEvent.click(b);
+    fireEvent.click(b);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('email spellcheck off', () => {
+    setup();
+    expect(screen.getByLabelText(fr['label.email'])).toHaveAttribute('spellcheck', 'false');
+  });
+  it('envoi vide : une seule region live', () => {
+    const { container } = setup();
+    submit();
+    const form = container.querySelector('form');
+    expect(form.querySelectorAll('[aria-live],[role="status"],[role="alert"]')).toHaveLength(1);
   });
 });

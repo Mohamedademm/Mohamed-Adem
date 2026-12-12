@@ -123,7 +123,7 @@ describe('parcours formulaire de contact', () => {
     fill();
     submit();
     const btn = await screen.findByRole('button', { name: 'Envoi en cours…' });
-    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-disabled', 'true');
     fireEvent.submit(document.querySelector('form'));
     expect(sentCalls()).toHaveLength(1);
     release(res(201, { ok: true }));

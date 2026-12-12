@@ -51,7 +51,7 @@ describe('langue dans l URL', () => {
   it('bascule FR->EN conserve le chemin et ?tech', async () => {
     renderAt('/fr/projects/?tech=React');
     await screen.findByRole('heading', { level: 1, name: 'Projets' });
-    const toggle = screen.getByRole('link', { name: /anglais/i });
+    const toggle = screen.getByRole('link', { name: /Switch to English/ });
     expect(toggle).toHaveAttribute('href', '/en/projects/?tech=React');
     expect(toggle).toHaveAttribute('hreflang', 'en');
     fireEvent.click(toggle);

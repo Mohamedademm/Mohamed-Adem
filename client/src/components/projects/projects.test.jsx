@@ -113,7 +113,7 @@ describe('page Projets', () => {
   it('la bascule EN traduit filtres et statuts', async () => {
     renderAt('/fr/projects/');
     await screen.findByRole('group', { name: 'Filtrer par technologie' });
-    fireEvent.click(screen.getByRole('link', { name: /anglais/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Switch to English/ }));
     expect(await screen.findByRole('group', { name: 'Filter by technology' })).toBeInTheDocument();
     expect(screen.getAllByText('Live demo').length).toBeGreaterThan(0);
   });
