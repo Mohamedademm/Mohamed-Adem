@@ -17,9 +17,8 @@ export function getSessionState(env) {
       claims() {
         return { sv: s.counter, bt: s.boot };
       },
-      /** Tokens without claims (never issued by login) only pass while nothing was revoked. */
+      /** Both claims are mandatory: a token forged with the secret alone (no `bt`) is refused. */
       accepts(payload) {
-        if (payload.sv === undefined && payload.bt === undefined) return s.counter === 0;
         return payload.bt === s.boot && payload.sv === s.counter;
       },
       revoke() {

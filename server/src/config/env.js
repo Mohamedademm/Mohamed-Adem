@@ -17,6 +17,10 @@ const schema = z.object({
   GITHUB_TOKEN: z.string().min(1).optional(),
 });
 
+// In production a placeholder or low-entropy secret is refused (the .env.example value must not boot).
+const WEAK_SECRET = /dummy|change.?me|example/i;
+const isStrongSecret = (v) => !WEAK_SECRET.test(v) && new Set(v).size >= 10;
+
 /** True unless NODE_ENV is explicitly 'development' or 'test' (fail-safe). */
 export const isProduction = (env) => env?.NODE_ENV !== 'development' && env?.NODE_ENV !== 'test';
 
@@ -31,6 +35,9 @@ export function loadEnv(source = process.env) {
     if (value !== undefined && value !== '') cleaned[key] = value;
   }
   const result = schema.safeParse(cleaned);
+  if (result.success && result.data.NODE_ENV === 'production' && !isStrongSecret(result.data.JWT_SECRET)) {
+    throw new Error('Invalid or missing environment variables: JWT_SECRET');
+  }
   if (!result.success) {
     const names = [...new Set(result.error.issues.map((i) => i.path.join('.')))];
     throw new Error(`Invalid or missing environment variables: ${names.join(', ')}`);

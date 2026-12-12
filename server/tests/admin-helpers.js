@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { getSessionState } from '../src/middleware/sessionState.js';
 import { createProjectsRouter } from '../src/routes/projects.js';
 import { createContactRouter } from '../src/routes/contact.js';
 import { createMemoryRepositories } from '../src/repositories/memory.js';
@@ -17,7 +18,7 @@ export const env = loadEnv({
 });
 export const CSRF = { 'X-Requested-With': 'portfolio' };
 export const cookie = () =>
-  `portfolio_token=${jwt.sign({ role: 'admin' }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
+  `portfolio_token=${jwt.sign({ role: 'admin', ...getSessionState(env).claims() }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
 
 export const validProject = (slug, extra = {}) => ({
   slug,

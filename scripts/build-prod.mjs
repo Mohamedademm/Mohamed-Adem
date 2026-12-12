@@ -22,6 +22,8 @@ export function checkSiteUrl(raw) {
   try { u = new URL(v); } catch { return { ok: false, error: 'VITE_SITE_URL n est pas une URL valide.' }; }
   if (u.protocol !== 'https:') return { ok: false, error: 'VITE_SITE_URL doit etre en https.' };
   if (u.hostname === FORBIDDEN_HOST || u.hostname.endsWith(`.${FORBIDDEN_HOST}`)) return { ok: false, error: `VITE_SITE_URL ne doit pas etre ${FORBIDDEN_HOST}.` };
+  // Origine seule : ni identifiants, ni chemin, ni query, ni fragment (publies tels quels dans canonical/sitemap/robots).
+  if (u.origin !== v) return { ok: false, error: 'VITE_SITE_URL doit etre une origine seule (https://hote), sans identifiants, chemin, query ni fragment.' };
   return { ok: true, base: v };
 }
 

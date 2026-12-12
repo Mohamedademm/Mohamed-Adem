@@ -3,6 +3,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { getSessionState } from '../src/middleware/sessionState.js';
 import { createImportGithubRouter } from '../src/routes/importGithub.js';
 import { createGithubService } from '../src/services/github.js';
 
@@ -16,7 +17,7 @@ const env = loadEnv({
   CLIENT_ORIGIN: 'http://localhost:5173',
 });
 const CSRF = { 'X-Requested-With': 'portfolio' };
-const cookie = `portfolio_token=${jwt.sign({ role: 'admin' }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
+const cookie = `portfolio_token=${jwt.sign({ role: 'admin', ...getSessionState(env).claims() }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
 
 const payload = [
   {

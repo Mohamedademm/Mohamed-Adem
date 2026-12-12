@@ -3,6 +3,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { getSessionState } from '../src/middleware/sessionState.js';
 import { createContactRouter } from '../src/routes/contact.js';
 import { createMemoryRepositories } from '../src/repositories/memory.js';
 import { COOKIE_NAME } from '../src/middleware/requireAdmin.js';
@@ -34,7 +35,7 @@ const makeApp = (opts = {}) => {
 };
 const post = (app, body) => request(app).post('/api/contact').set(CSRF).send(body);
 const adminCookie = () =>
-  `${COOKIE_NAME}=${jwt.sign({ role: 'admin' }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test' })}`;
+  `${COOKIE_NAME}=${jwt.sign({ role: 'admin', ...getSessionState(env).claims() }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test' })}`;
 
 describe('contact', () => {
   it('valid message stored and body {ok:true}', async () => {

@@ -26,3 +26,18 @@ Toutes les routes ci-dessous exigent le cookie de session ; les mutations exigen
 - `GET /api/projects/admin`, `GET /api/projects/admin/:slug` : projets y compris brouillons (`published: false`). Les routes publiques n'exposent jamais un brouillon.
 - `POST /api/projects`, `PUT /api/projects/:slug`, `DELETE /api/projects/:slug` : champs `published`, `featured`, `order` (entier 0-10000). Les slugs `admin` et `import-github` sont reserves.
 - `GET /api/messages?page=&limit=` (reponse : `messages`, `page`, `limit`, `total`, `unread`), `GET|PATCH|DELETE /api/messages/:id` ; PATCH n'accepte que `{ "read": boolean }`.
+
+## Autres variables serveur
+
+| Variable | Role |
+| --- | --- |
+| `NODE_ENV` | `development` ou `test` uniquement en local ; toute autre valeur (ou absente) = production (cookie `Secure`, pas de stack dans les erreurs, secret JWT faible refuse). Le modele `.env.example` fournit `production` : ne le passer a `development` que sur la machine de dev. |
+| `PORT` | Port d'ecoute (defaut 4000). |
+| `TRUST_PROXY` | Nombre de proxys inverses de confiance pour `req.ip` (entier 0-10, defaut 0, jamais `true`). Indispensable derriere un proxy, sinon toutes les IP sont celles du proxy. |
+| `GITHUB_TOKEN` | Optionnel : jeton lecture seule pour l'import GitHub (limite de debit plus haute). |
+
+Seed : `node server/src/seed/run.js` ne tourne qu'avec `NODE_ENV=development|test` et une URI locale (sinon `--force-i-know`) ; il ne cree que les slugs absents (`--overwrite` pour ecraser).
+
+## Note de dependances
+
+`rollup` est epingle a 4.62.0 (devDependency racine + `overrides`) pour forcer une version corrigee ; a retirer quand vite impose lui-meme une version >= celle-ci. `npm audit` complet signale vitest/tinypool (chaine de test seulement) : montee vitest 3 -> 5 a planifier sur une branche, jamais `npm audit fix --force` sans test.

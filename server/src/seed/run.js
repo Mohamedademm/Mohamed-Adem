@@ -6,24 +6,33 @@ export const FORCE_FLAG = '--force-i-know';
 
 export class SeedRefusedError extends Error {}
 
-/** Refuse Atlas URIs and production unless the explicit flag is given. */
+export const OVERWRITE_FLAG = '--overwrite';
+const LOCAL_URI = /^mongodb:\/\/([^@/]*@)?(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|\?|$)/i;
+
+/** Fail-safe: only NODE_ENV development/test AND a local (non-srv) URI, unless the explicit flag is given. */
 export function assertSafeTarget({ uri, nodeEnv, argv = [] }) {
   if (argv.includes(FORCE_FLAG)) return;
-  if (String(uri ?? '').includes('mongodb+srv')) {
-    throw new SeedRefusedError(`Refusing to seed an Atlas (mongodb+srv) database without ${FORCE_FLAG}`);
+  if (nodeEnv !== 'development' && nodeEnv !== 'test') {
+    throw new SeedRefusedError(`Refusing to seed unless NODE_ENV is development or test, without ${FORCE_FLAG}`);
   }
-  if (nodeEnv === 'production') {
-    throw new SeedRefusedError(`Refusing to seed with NODE_ENV=production without ${FORCE_FLAG}`);
+  if (!LOCAL_URI.test(String(uri ?? ''))) {
+    throw new SeedRefusedError(`Refusing to seed a non-local database without ${FORCE_FLAG}`);
   }
 }
 
-/** Idempotent upsert by slug. Returns the number of projects in the store. */
-export async function seedProjects(repos, projects = projectsSeed) {
+/**
+ * Creates the projects whose slug is absent. Existing projects are left untouched (admin edits and
+ * unpublished drafts survive) unless { overwrite: true } (--overwrite). Returns the store size.
+ */
+export async function seedProjects(repos, projects = projectsSeed, { overwrite = false } = {}) {
   for (const raw of projects) {
     const data = projectCreateSchema.parse(raw);
     const { slug, ...patch } = data;
-    const updated = await repos.projects.update(slug, patch);
-    if (!updated) await repos.projects.create(data);
+    if (await repos.projects.getBySlug(slug, { includeDrafts: true })) {
+      if (overwrite) await repos.projects.update(slug, patch);
+      continue;
+    }
+    await repos.projects.create(data);
   }
   return repos.projects.count();
 }
@@ -35,7 +44,9 @@ export async function main({ env = process.env, argv = process.argv.slice(2) } =
   const { createMongoRepositories } = await import('../repositories/index.js');
   await mongoose.connect(env.MONGODB_URI);
   try {
-    const count = await seedProjects(await createMongoRepositories());
+    const count = await seedProjects(await createMongoRepositories(), projectsSeed, {
+      overwrite: argv.includes(OVERWRITE_FLAG),
+    });
     console.log(`Seed done: ${count} projects`);
   } finally {
     await mongoose.disconnect();

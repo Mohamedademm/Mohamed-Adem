@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ipKeyGenerator } from 'express-rate-limit';
 
 const MAX_KEYS = 1000;
 
@@ -24,7 +25,7 @@ export function createAccountThrottle({
   const globals = new Map(); // account hash -> { count, resetAt }
   const trusted = new Map(); // ip -> expiresAt
   const accountOf = (email) => sha(String(email).trim().toLowerCase());
-  const pairOf = (email, ip) => `${accountOf(email)}|${sha(String(ip))}`;
+  const pairOf = (email, ip) => `${accountOf(email)}|${sha(String(ip ? ipKeyGenerator(String(ip), 64) : ip))}`;
 
   const prune = () => {
     const t = now();

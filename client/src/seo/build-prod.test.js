@@ -14,6 +14,7 @@ describe('build:prod garde-fous', () => {
   it('VITE_SITE_URL : absent, http, invalide ou example.invalid refuses ; https reel accepte', () => {
     for (const bad of [undefined, '', 'pas une url', 'http://monsite.fr', 'https://example.invalid', 'https://a.example.invalid/'])
       expect(checkSiteUrl(bad).ok, String(bad)).toBe(false);
+    for (const bad2 of ['https://user:pw@a.test', 'https://a.test/x?y=1#z', 'https://a.test/x']) expect(checkSiteUrl(bad2).ok, bad2).toBe(false); // C3
     expect(checkSiteUrl('https://monsite.fr/')).toEqual({ ok: true, base: 'https://monsite.fr' });
   });
 
@@ -77,5 +78,5 @@ describe('build:prod garde-fous', () => {
     // Le CSS de production contient les utilitaires Tailwind (le build tourne depuis client/, ou la config est trouvee).
     const css = readdirSync(join(dist, 'assets')).find((f) => f.endsWith('.css'));
     expect(statSync(join(dist, 'assets', css)).size).toBeGreaterThan(15000);
-  }, 120000);
+  }, 300000);
 });

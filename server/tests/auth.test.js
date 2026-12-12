@@ -9,7 +9,7 @@ import { requireAdmin } from '../src/middleware/requireAdmin.js';
 
 const PASSWORD = 'correct-horse-battery';
 const HASH = bcrypt.hashSync(PASSWORD, 4);
-const SECRET = 'test-secret-test-secret-test-secret';
+const SECRET = 'tK7pQ2xLm9vB4nR8wC3sD6fG1hJ5aZ0e';
 const baseEnv = {
   NODE_ENV: 'test',
   MONGODB_URI: 'mongodb://localhost:27017/portfolio_test',

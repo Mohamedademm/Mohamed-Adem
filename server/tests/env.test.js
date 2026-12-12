@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
 
 const valid = {
+  NODE_ENV: 'test',
   MONGODB_URI: 'mongodb://localhost:27017/portfolio_test',
   JWT_SECRET: 'test-secret-test-secret-test-secret',
   ADMIN_EMAIL: 'admin@example.test',

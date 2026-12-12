@@ -6,7 +6,7 @@ import { loadEnv } from '../src/config/env.js';
 const baseEnv = {
   NODE_ENV: 'test',
   MONGODB_URI: 'mongodb://localhost:27017/portfolio_test',
-  JWT_SECRET: 'test-secret-test-secret-test-secret',
+  JWT_SECRET: 'tK7pQ2xLm9vB4nR8wC3sD6fG1hJ5aZ0e',
   ADMIN_EMAIL: 'admin@example.test',
   ADMIN_PASSWORD_HASH: 'change-me',
   CLIENT_ORIGIN: 'http://localhost:5173',

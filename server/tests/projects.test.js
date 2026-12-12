@@ -3,6 +3,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { getSessionState } from '../src/middleware/sessionState.js';
 import { createProjectsRouter } from '../src/routes/projects.js';
 import { createMemoryRepositories } from '../src/repositories/index.js';
 
@@ -17,7 +18,7 @@ const env = loadEnv({
 });
 const CSRF = { 'X-Requested-With': 'portfolio' };
 const adminCookie = () =>
-  `portfolio_token=${jwt.sign({ role: 'admin' }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
+  `portfolio_token=${jwt.sign({ role: 'admin', ...getSessionState(env).claims() }, SECRET, { algorithm: 'HS256', subject: 'admin@example.test', expiresIn: 600 })}`;
 
 const valid = (slug, order, stack = ['React']) => ({
   slug,

@@ -50,15 +50,17 @@ export function createApp({ env, register } = {}) {
     const parserError = typeof err?.type === 'string' && status < 500;
     const body = {
       error: {
-        code: status === 500 ? 'INTERNAL_ERROR' : parserError ? 'BAD_REQUEST' : (err.code ?? 'BAD_REQUEST'),
+        code: status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST',
         message:
-          status === 500 && isProd
-            ? 'Internal server error'
+          status >= 500
+            ? isProd
+              ? 'Internal server error'
+              : err.message
             : parserError
               ? status === 413
                 ? 'Request body too large'
                 : 'Invalid request body'
-              : err.message,
+              : 'Bad request', // never echo library codes/messages (zlib, express, attacker input)
       },
     };
     if (!isProd) body.error.stack = err.stack;

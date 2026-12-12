@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { ipKeyGenerator } from 'express-rate-limit';
 import { messageIdSchema, messageInputSchema, messagePatchSchema } from '../schemas/message.js';
 
 export const CONTACT_LIMIT = 3;
@@ -27,7 +28,8 @@ const fieldErrors = (error) => {
 export function createContactController({ env, repos, now = () => Date.now() }) {
   // Dedicated key derived from JWT_SECRET (domain separation: not the JWT key itself).
   const ipKey = createHmac('sha256', env.JWT_SECRET).update('portfolio/contact/ip-hash/v1').digest();
-  const hashIp = (ip) => createHmac('sha256', ipKey).update(`ip:${ip ?? 'unknown'}`).digest('hex');
+  // IPv6 is grouped by /64 (one residential connection), IPv4 unchanged.
+  const hashIp = (ip) => createHmac('sha256', ipKey).update(`ip:${ip ? ipKeyGenerator(ip, 64) : 'unknown'}`).digest('hex');
 
   // Serialise check+insert per IP so concurrent requests cannot exceed the limit.
   const tails = new Map();

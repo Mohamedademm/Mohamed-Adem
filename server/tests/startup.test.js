@@ -7,7 +7,7 @@ import { loadEnv } from '../src/config/env.js';
 import { createMemoryRepositories } from '../src/repositories/memory.js';
 import { COOKIE_NAME } from '../src/middleware/requireAdmin.js';
 
-const SECRET = 'test-secret-test-secret-test-secret';
+const SECRET = 'tK7pQ2xLm9vB4nR8wC3sD6fG1hJ5aZ0e';
 const PASSWORD = 'correct-horse-battery';
 const baseEnv = {
   NODE_ENV: 'test',
