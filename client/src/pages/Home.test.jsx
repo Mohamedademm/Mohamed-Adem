@@ -1,25 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 import snapshot from '../content/projects.snapshot.json';
 import { I18nProvider } from '../i18n/I18nContext.jsx';
 import Home from './Home.jsx';
-
-const gsapSpies = vi.hoisted(() => ({ registerPlugin: vi.fn() }));
-vi.mock('gsap', () => {
-  const gsap = {
-    registerPlugin: gsapSpies.registerPlugin,
-    context: (fn) => {
-      fn();
-      return { revert: () => {} };
-    },
-    utils: { toArray: () => [] },
-    from: () => {},
-  };
-  return { gsap, default: gsap };
-});
-vi.mock('gsap/ScrollTrigger', () => ({ ScrollTrigger: { name: 'ScrollTrigger' } }));
 
 const setReduced = (reduced) => {
   window.matchMedia = vi.fn().mockImplementation((q) => ({
@@ -32,7 +17,6 @@ const setReduced = (reduced) => {
 
 beforeEach(() => {
   localStorage.clear();
-  gsapSpies.registerPlugin.mockClear();
   setReduced(true);
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
 });
@@ -107,18 +91,6 @@ describe('Home', () => {
     vi.stubEnv('DEV', false);
     const prod = renderHome();
     expect(prod.container.querySelector('[data-provisional]')).toBeNull();
-  });
-
-  it('mouvement : GSAP jamais charge sous prefers-reduced-motion, charge sinon', async () => {
-    setReduced(true);
-    const first = renderHome();
-    await new Promise((r) => setTimeout(r, 30));
-    expect(gsapSpies.registerPlugin).not.toHaveBeenCalled();
-    first.unmount();
-
-    setReduced(false);
-    renderHome();
-    await waitFor(() => expect(gsapSpies.registerPlugin).toHaveBeenCalledTimes(1));
   });
 
   it('contenu visible sans animation : aucun element n est masque en ligne', async () => {

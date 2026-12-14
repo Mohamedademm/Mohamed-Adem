@@ -1,40 +1,51 @@
 import { useEffect } from 'react';
 import { useReducedMotion } from '../fx/useReducedMotion.js';
 
-/** GSAP + ScrollTrigger sont charges a la demande (hors bundle initial), jamais sous prefers-reduced-motion.
- *  Les elements `[data-reveal]` du scope restent visibles par defaut : l'animation n'est qu'un plus. */
-export const loadScrollMotion = () =>
-  Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, s]) => {
-    const gsap = g.gsap ?? g.default;
-    const ScrollTrigger = s.ScrollTrigger ?? s.default;
-    gsap.registerPlugin(ScrollTrigger);
-    return gsap;
-  });
+/** Revelation au defilement : IntersectionObserver + transition CSS (base.css, zone reveal). Aucune librairie.
+ *  Les elements `[data-reveal]` sont visibles par defaut ; seuls ceux situes sous la ligne de flottaison recoivent
+ *  `reveal-pending` (opacity 0) apres le montage. Sans IntersectionObserver, sans JS ou sous
+ *  prefers-reduced-motion : rien n'est masque. */
+const VISIBLE_BEFORE = 0.88; // fraction de la hauteur du viewport (ancien declencheur "top 88%")
 
 export function useScrollReveal(scopeRef) {
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (reduced || !scopeRef.current) return undefined;
-    let ctx;
-    let cancelled = false;
-    loadScrollMotion().then((gsap) => {
-      if (cancelled || !scopeRef.current) return;
-      ctx = gsap.context(() => {
-        gsap.utils.toArray('[data-reveal]').forEach((el) => {
-          gsap.from(el, {
-            opacity: 0,
-            y: 20,
-            duration: 0.6,
-            ease: 'power2.out',
-            clearProps: 'opacity,transform',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          });
+    const scope = scopeRef.current;
+    if (reduced || !scope || typeof IntersectionObserver !== 'function') return undefined;
+
+    const limit = window.innerHeight * VISIBLE_BEFORE;
+    const pending = [...scope.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top >= limit);
+    if (pending.length === 0) return undefined;
+
+    const reveal = (el) => {
+      el.classList.remove('reveal-pending');
+      el.classList.add('reveal-in');
+      const done = () => el.classList.remove('reveal-in');
+      el.addEventListener('transitionend', done, { once: true });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          reveal(entry.target);
         });
-      }, scopeRef);
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    pending.forEach((el) => {
+      el.classList.add('reveal-pending');
+      io.observe(el);
     });
+
+    // Impression : tout doit etre visible meme si l'observateur n'a pas declenche.
+    const onPrint = () => pending.forEach((el) => el.classList.remove('reveal-pending'));
+    window.addEventListener('beforeprint', onPrint);
+
     return () => {
-      cancelled = true;
-      ctx?.revert();
+      window.removeEventListener('beforeprint', onPrint);
+      io.disconnect();
+      pending.forEach((el) => el.classList.remove('reveal-pending', 'reveal-in'));
     };
   }, [reduced, scopeRef]);
 }

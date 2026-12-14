@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ArrowRight, Check, Info, TriangleAlert, OctagonAlert } from 'lucide-react';
 import Starfield from '../components/fx/Starfield.jsx';
 import { useReducedMotion } from '../components/fx/useReducedMotion.js';
+import { useScrollReveal } from '../components/home/useScrollReveal.js';
 import Nav from '../components/ui/Nav.jsx';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import Section from '../components/ui/Section.jsx';
@@ -39,38 +40,10 @@ const TYPE_SCALE = [
   ['text-sm', 'Texte secondaire'],
 ];
 
-/** GSAP est chargé à la demande (hors bundle initial) et jamais sous prefers-reduced-motion. */
-export const loadGsap = () => import('gsap').then((m) => m.gsap ?? m.default);
-
-function useReveal(scopeRef, reduced) {
-  useEffect(() => {
-    if (reduced || !scopeRef.current) return undefined;
-    let ctx;
-    let cancelled = false;
-    loadGsap().then((gsap) => {
-      if (cancelled || !scopeRef.current) return;
-      ctx = gsap.context(() => {
-        gsap.from('[data-reveal]', {
-          opacity: 0,
-          y: 16,
-          duration: 0.5,
-          ease: 'power2.out',
-          stagger: 0.06,
-          clearProps: 'opacity,transform',
-        });
-      }, scopeRef);
-    });
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, [reduced, scopeRef]);
-}
-
 export default function DesignDemo() {
   const reduced = useReducedMotion();
   const scope = useRef(null);
-  useReveal(scope, reduced);
+  useScrollReveal(scope);
 
   return (
     <div ref={scope} className="relative isolate min-h-screen">

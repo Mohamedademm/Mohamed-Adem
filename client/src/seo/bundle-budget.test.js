@@ -58,9 +58,9 @@ describe('budget JS initial', () => {
     });
   }
 
-  it('gsap reste hors du JS initial', () => {
-    for (const key of ['index.html', ...Object.values(ROUTES)])
-      expect(closure([key]).filter((k) => /node_modules\/(gsap|@gsap)/.test(k)), key).toEqual([]);
+  it('aucun gsap dans le build (dependance retiree)', () => {
+    const all = Object.keys(manifest).filter((k) => /node_modules\/(gsap|@gsap)\//.test(k));
+    expect(all).toEqual([]);
   });
 
   it('react/router sont dans un chunk vendor separe', () => {

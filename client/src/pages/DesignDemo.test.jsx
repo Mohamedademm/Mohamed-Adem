@@ -1,19 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
-const from = vi.fn();
-const revert = vi.fn();
-vi.mock('gsap', () => {
-  const gsap = {
-    context: vi.fn((fn) => {
-      fn();
-      return { revert };
-    }),
-    from,
-  };
-  return { gsap, default: gsap };
-});
 vi.mock('../styles/base.css', () => ({}));
 
 import DesignDemo from './DesignDemo.jsx';
@@ -29,8 +17,6 @@ function mockMedia(reduced) {
 
 let raf;
 beforeEach(() => {
-  from.mockClear();
-  revert.mockClear();
   raf = vi.fn(() => 1);
   vi.stubGlobal('requestAnimationFrame', raf);
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
@@ -75,21 +61,18 @@ describe('DesignDemo', () => {
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 
-  it('DesignDemo reduced motion: states it and never loads gsap', async () => {
+  it('DesignDemo reduced motion: states it and masks nothing', async () => {
     mockMedia(true);
-    render(<DesignDemo />);
+    const { container } = render(<DesignDemo />);
     expect(screen.getByTestId('motion-state')).toHaveTextContent('Mouvement réduit');
     await new Promise((r) => setTimeout(r, 50));
-    expect(from).not.toHaveBeenCalled();
+    expect(container.querySelector('.reveal-pending')).toBeNull();
     expect(raf).not.toHaveBeenCalled();
   });
 
-  it('DesignDemo normal motion: loads gsap lazily and reverts on unmount', async () => {
+  it('DesignDemo normal motion: states it', () => {
     mockMedia(false);
-    const { unmount } = render(<DesignDemo />);
+    render(<DesignDemo />);
     expect(screen.getByTestId('motion-state')).toHaveTextContent('Mouvement actif');
-    await waitFor(() => expect(from).toHaveBeenCalledTimes(1));
-    unmount();
-    expect(revert).toHaveBeenCalled();
   });
 });
