@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 import App from '../../App.jsx';
@@ -39,6 +39,22 @@ describe('T8.7 navigation', () => {
     // a md : marque, liens, actions. Le DOM doit suivre, sans md:order-last qui inverse l'ordre visuel.
     expect(link.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.innerHTML).not.toContain('md:order-last');
+  });
+
+  it('ordre DOM = ordre visuel sous md (menu ouvert) : marque, bouton, liste, actions, sans order-*', () => {
+    const { container } = render(
+      <Nav brand="B" links={[{ href: '/a', label: 'Lien A' }]} actions={<button type="button">Action</button>} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
+    const brand = screen.getByRole('link', { name: 'B' });
+    const toggle = screen.getByRole('button', { name: 'Fermer le menu' });
+    const link = screen.getByRole('link', { name: 'Lien A' });
+    const action = screen.getByRole('button', { name: 'Action' });
+    const follows = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(brand, toggle)).toBe(true);
+    expect(follows(toggle, link)).toBe(true);
+    expect(follows(link, action)).toBe(true);
+    expect(container.innerHTML).not.toMatch(/(^|[\s"])(md:)?order-/);
   });
 
   it('aria-label de la bascule en langue cible', async () => {

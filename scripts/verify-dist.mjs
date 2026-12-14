@@ -116,6 +116,13 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
     const inline = scripts.filter((a) => a.src === undefined && a.type !== 'application/ld+json');
     if (inline.length) bad('script inline', f, `${inline.length} script(s) sans src`);
 
+    // CSP : ni <style> inline ni attribut on*= (gestionnaires d'evenements) dans le HTML prerendu. Aucun cas legitime connu ; a justifier ici si un jour necessaire.
+    if (/<style[\s>]/i.test(html)) bad('style inline', f, 'balise <style> presente');
+    for (const m of html.matchAll(/<[a-zA-Z][^>]*>/g)) {
+      const names = [...m[0].replace(/"[^"]*"|'[^']*'/g, '""').matchAll(/\son[a-z]+(?=\s*=)/gi)].map((x) => x[0].trim());
+      if (names.length) bad('attribut on*', f, names.join(', '));
+    }
+
     // JSON-LD parsable.
     for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       try { JSON.parse(m[1]); } catch { bad('JSON-LD non parsable', f); }

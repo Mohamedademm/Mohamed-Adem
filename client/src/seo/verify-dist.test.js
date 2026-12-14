@@ -160,6 +160,21 @@ describe('verify-dist : favicon et theme-init (T8.9)', () => {
   });
 });
 
+describe('verify-dist : CSP, pas de style ni on*= (reliquat securite)', () => {
+  it('verify-dist: rejette une balise style inline', () => {
+    expect(broken('indexable', (f) => f.edit('fr/about/index.html', (s) => s.replace('</head>', '<style>body{color:red}</style></head>')))).toContain('style inline');
+    expect(broken('noindex', (f) => f.edit('fr/index.html', (s) => s.replace('</head>', '<STYLE media="print">a{}</STYLE></head>')))).toContain('style inline');
+  });
+  it('verify-dist: rejette un attribut on*= (onclick, onerror)', () => {
+    expect(broken('indexable', (f) => f.edit('fr/about/index.html', (s) => s.replace('<a href="/fr/">', '<a href="/fr/" onclick="x()">')))).toContain('attribut on*');
+    expect(broken('indexable', (f) => f.edit('en/contact/index.html', (s) => s.replace('</div></body>', '<img src="/og/default.jpg" onerror = "x()"></div></body>')))).toContain('attribut on*');
+  });
+  it('verify-dist: n accuse pas a tort (texte "onclick=" ou valeur d attribut)', () => {
+    const ok = (f) => f.edit('fr/about/index.html', (s) => s.replace('accueil', 'saisir onclick=x ici').replace('<a href="/fr/">', '<a href="/fr/" title="a onload=b" data-one="1">'));
+    expect(broken('indexable', ok)).toEqual([]);
+  });
+});
+
 describe('verify-dist : CLI', () => {
   const script = fileURLToPath(new URL('../../../scripts/verify-dist.mjs', import.meta.url));
   it('verify-dist: la ligne de commande sort en 1 sans VITE_SITE_URL', () => {

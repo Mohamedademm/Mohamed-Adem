@@ -38,11 +38,23 @@ export default function Nav({
         <a href={brandHref} className={clsx(linkCls, 'font-display font-bold')}>
           {brand}
         </a>
-        {/* DOM = ordre visuel a md (marque, liens, actions). Sous md, order-last place le menu replie sous la barre. */}
+        <button
+          ref={toggleRef}
+          type="button"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={open ? closeLabel : openLabel}
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-text md:hidden"
+        >
+          {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+        </button>
+        {/* DOM = ordre visuel aux deux echelles (aucun order-*) : marque, bouton (md:hidden), liste, actions.
+            Sous md le menu (pleine largeur) passe a la ligne sous marque+bouton, puis les actions. */}
         <ul
           id={menuId}
           className={clsx(
-            'order-last m-0 w-full list-none flex-col gap-1 p-0 pb-3 md:order-none md:flex md:w-auto md:flex-row md:pb-0',
+            'm-0 w-full list-none flex-col gap-1 p-0 pb-3 md:flex md:w-auto md:flex-row md:pb-0',
             open ? 'flex' : 'hidden',
           )}
         >
@@ -54,20 +66,7 @@ export default function Nav({
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
-          {actions}
-          <button
-            ref={toggleRef}
-            type="button"
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? closeLabel : openLabel}
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-text md:hidden"
-          >
-            {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-          </button>
-        </div>
+        <div className="flex w-full items-center justify-end gap-2 md:w-auto">{actions}</div>
       </div>
     </nav>
   );
