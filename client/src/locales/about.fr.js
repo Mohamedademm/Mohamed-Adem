@@ -3,12 +3,6 @@ export default {
   title: 'À propos',
   intro:
     'Je suis développeur full stack MERN : MongoDB, Express, React, Next.js et Node.js. Je travaille en JavaScript, PHP et Go, et je m’intéresse aux sites web comme aux applications mobiles.',
-  'provisional.bio': 'La biographie sera ajoutée prochainement.',
-  'provisional.photo': 'Emplacement réservé à la photo de profil.',
-  'provisional.education': 'La formation sera détaillée prochainement.',
-  'provisional.experience': 'Les expériences seront détaillées prochainement.',
-  'provisional.journey': 'Le parcours sera présenté prochainement.',
-  'provisional.cv': 'Le CV sera disponible au téléchargement prochainement.',
   'photo.label': 'Photo de profil (emplacement réservé)',
   'skills.title': 'Compétences',
   'skills.lead': 'Technologies utilisées dans mes projets, par domaine.',

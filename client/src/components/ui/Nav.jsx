@@ -16,6 +16,15 @@ export default function Nav({
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const toggleRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Au defilement : fond translucide + flou 15 px (ancien site). Ecouteur passif, une seule mise a jour d'etat par bascule.
+  useEffect(() => {
+    const onScroll = () => setScrolled((window.scrollY || 0) > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -33,7 +42,13 @@ export default function Nav({
     'inline-flex min-h-touch items-center rounded-md px-3 text-base text-text hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus';
 
   return (
-    <nav aria-label={label} className="w-full max-w-full border-b border-border bg-bg-elevated">
+    <nav
+      aria-label={label}
+      className={clsx(
+        'w-full max-w-full border-b border-border transition-colors',
+        scrolled ? 'bg-nav-sticky backdrop-blur-[15px]' : 'bg-nav',
+      )}
+    >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
         <a href={brandHref} className={clsx(linkCls, 'font-display font-bold')}>
           {brand}
@@ -60,7 +75,16 @@ export default function Nav({
         >
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} aria-current={l.href === currentHref ? 'page' : undefined} className={linkCls} onClick={() => setOpen(false)}>
+              <a
+                href={l.href}
+                aria-current={l.href === currentHref ? 'page' : undefined}
+                className={clsx(
+                  linkCls,
+                  'relative',
+                  l.href === currentHref && 'nav-link-active after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded after:bg-accent',
+                )}
+                onClick={() => setOpen(false)}
+              >
                 {l.label}
               </a>
             </li>

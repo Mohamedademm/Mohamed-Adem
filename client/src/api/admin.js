@@ -51,14 +51,23 @@ async function toError(res) {
  * Appel JSON vers l'API. Cookie de session (httpOnly) via credentials: include ; aucun jeton cote JS.
  * En-tete CSRF sur toute mutation, jamais sur GET. Les donnees personnelles ne passent que dans le corps.
  */
-export async function request(method, path, { body, signal } = {}) {
+export async function request(method, path, { body, signal, headers: extra, rawBody, contentType, asBlob } = {}) {
   const m = method.toUpperCase();
-  const headers = { Accept: 'application/json' };
+  const headers = { Accept: asBlob ? '*/*' : 'application/json' };
   if (WRITE_METHODS.has(m)) headers[CSRF_HEADER] = CSRF_VALUE;
   const init = { method: m, headers, credentials: 'include', signal };
-  if (body !== undefined) {
+  if (rawBody !== undefined) {
+    // Corps brut (ex. PDF) : envoye tel quel, sans multipart ; le serveur valide type, taille et signature.
+    headers['Content-Type'] = contentType;
+    init.body = rawBody;
+  } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
+  }
+  // En-tetes additionnels (ex. jeton d'import) : jamais ceux de securite ni de type.
+  for (const [k, v] of Object.entries(extra ?? {})) {
+    const key = k.toLowerCase();
+    if (key !== CSRF_HEADER && key !== 'content-type' && typeof v === 'string') headers[key] = v;
   }
   let res;
   try {
@@ -68,6 +77,13 @@ export async function request(method, path, { body, signal } = {}) {
     throw new AdminApiError({ status: 0, code: 'NETWORK_ERROR', message: 'NETWORK_ERROR' });
   }
   if (!res.ok) throw await toError(res);
+  if (asBlob) {
+    try {
+      return await res.blob();
+    } catch {
+      throw new AdminApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'BAD_RESPONSE' });
+    }
+  }
   if (res.status === 204) return null;
   try {
     return await res.json();
@@ -85,4 +101,8 @@ export const adminApi = {
   put: (path, body, opts) => request('PUT', path, { body, ...opts }),
   patch: (path, body, opts) => request('PATCH', path, { body, ...opts }),
   del: (path, opts) => request('DELETE', path, opts),
+  /** Envoi d'un fichier en corps brut (PUT) avec CSRF et cookie ; reponse JSON. */
+  putRaw: (path, file, contentType, opts) => request('PUT', path, { rawBody: file, contentType, ...opts }),
+  /** Telechargement authentifie : renvoie un Blob (apercu d'un brouillon, export). */
+  download: (path, opts) => request('GET', path, { asBlob: true, ...opts }),
 };

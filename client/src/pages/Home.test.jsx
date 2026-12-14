@@ -84,13 +84,10 @@ describe('Home', () => {
     });
   });
 
-  it('le texte d intro provisoire porte un badge en DEV et aucun badge en production', () => {
+  it('intro saisie : pas de badge provisoire', () => {
     const { container, unmount } = renderHome();
-    expect(container.querySelector('[data-provisional="home.intro"]')).not.toBeNull();
+    expect(container.querySelector('[data-provisional="home.intro"]')).toBeNull();
     unmount();
-    vi.stubEnv('DEV', false);
-    const prod = renderHome();
-    expect(prod.container.querySelector('[data-provisional]')).toBeNull();
   });
 
   it('contenu visible sans animation : aucun element n est masque en ligne', async () => {

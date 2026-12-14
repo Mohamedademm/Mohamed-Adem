@@ -132,6 +132,7 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
     for (const m of html.matchAll(/<(?:a|link|script)\b[^>]*?\s(?:href|src)="(\/[^"]*)"/g)) {
       const path = m[1].split(/[?#]/)[0];
       if (path.startsWith('//') || path === '/admin' || path.startsWith('/admin/')) continue;
+      if (path === '/api/cv/file') continue; // T9.8 : seul le telechargement du CV passe par le rewrite same-origin ; tout autre lien /api/ est une erreur
       if (!fileFor(dist, path)) bad('lien interne sans cible', f, m[1]);
     }
 

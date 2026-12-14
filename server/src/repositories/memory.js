@@ -1,6 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
 const clone = (v) => structuredClone(v);
+export const MAX_DRAFTS = 3;
+export const MAX_ARCHIVED = 3;
 
 export class RepositoryError extends Error {
   constructor(code, message) {
@@ -17,6 +19,14 @@ export function createMemoryRepositories() {
   const projects = new Map();
   const messages = [];
   const admins = new Map();
+  let site = null;
+  const cvs = new Map();
+
+  const cvMeta = ({ bytes, ...m }) => clone(m); // eslint-disable-line no-unused-vars
+  const pruneOldest = (status, max) => {
+    const rows = [...cvs.values()].filter((x) => x.status === status).sort((a, b) => a.uploadedAt - b.uploadedAt);
+    while (rows.length > max) cvs.delete(rows.shift().id);
+  };
 
   return {
     projects: {
@@ -56,6 +66,18 @@ export function createMemoryRepositories() {
       async count() {
         return projects.size;
       },
+      /** Replace the whole set (import). Input already validated; existing slugs keep their createdAt. */
+      async replaceAll(list) {
+        const now = new Date();
+        const next = new Map();
+        for (const data of list) {
+          const old = projects.get(data.slug);
+          next.set(data.slug, { ...clone(data), _id: old?._id ?? randomUUID(), createdAt: old?.createdAt ?? now, updatedAt: now });
+        }
+        projects.clear();
+        for (const [k, v] of next) projects.set(k, v);
+        return next.size;
+      },
     },
     messages: {
       async create({ name, email, subject, body, ipHash }) {
@@ -90,6 +112,55 @@ export function createMemoryRepositories() {
         if (i < 0) return false;
         messages.splice(i, 1);
         return true;
+      },
+    },
+    site: {
+      async get() {
+        return site ? clone(site) : null;
+      },
+      /** Compare-and-set on meta.version (0 = nothing stored yet). Input already validated. */
+      async save(content, expectedVersion) {
+        const cur = site?.meta.version ?? 0;
+        if (cur !== expectedVersion) throw new RepositoryError('VERSION_CONFLICT', 'stale version');
+        site = { ...clone(content), meta: { updatedAt: new Date(), version: cur + 1 } };
+        return clone(site);
+      },
+    },
+    cv: {
+      // Versions: at most MAX_DRAFTS drafts and MAX_ARCHIVED archived (+1 published).
+      async create({ sha256, size, bytes }) {
+        const doc = { id: randomUUID(), status: 'draft', sha256, size, bytes: Buffer.from(bytes), uploadedAt: new Date(), publishedAt: null };
+        cvs.set(doc.id, doc);
+        pruneOldest('draft', MAX_DRAFTS);
+        return cvMeta(doc);
+      },
+      async list() {
+        return [...cvs.values()].sort((a, b) => b.uploadedAt - a.uploadedAt).map(cvMeta);
+      },
+      async getById(id) {
+        const d = cvs.get(String(id));
+        return d ? cvMeta(d) : null;
+      },
+      async getBytes(id) {
+        const d = cvs.get(String(id));
+        return d ? Buffer.from(d.bytes) : null;
+      },
+      async getPublished() {
+        const d = [...cvs.values()].find((x) => x.status === 'published');
+        return d ? cvMeta(d) : null;
+      },
+      /** Publish a draft or an archived version; the previous published one becomes archived. */
+      async publish(id) {
+        const d = cvs.get(String(id));
+        if (!d) return null;
+        for (const x of cvs.values()) if (x.status === 'published' && x !== d) x.status = 'archived';
+        d.status = 'published';
+        d.publishedAt = new Date();
+        pruneOldest('archived', MAX_ARCHIVED);
+        return cvMeta(d);
+      },
+      async remove(id) {
+        return cvs.delete(String(id));
       },
     },
     admins: {

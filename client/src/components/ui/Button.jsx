@@ -5,7 +5,7 @@ const base =
   'transition-colors duration-fast ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const variants = {
-  primary: 'border-transparent bg-accent text-accent-contrast hover:shadow-halo',
+  primary: 'border-transparent bg-button text-white hover:bg-button-hover hover:shadow-halo',
   secondary: 'border-border bg-surface text-text hover:border-accent',
   ghost: 'border-transparent bg-transparent text-text hover:bg-surface',
 };

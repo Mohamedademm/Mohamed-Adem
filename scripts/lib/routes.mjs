@@ -2,7 +2,7 @@
 import { isAbsolute, join, resolve, sep } from 'node:path';
 
 export const LANGS = ['fr', 'en'];
-export const STATIC_PATHS = ['/', '/about', '/projects', '/contact'];
+export const STATIC_PATHS = ['/', '/about', '/projects', '/contact', '/resume'];
 export const SLUG_RE = /^[a-z0-9-]+$/;
 
 /** Un slug sert de nom de dossier : tout ce qui sort de ^[a-z0-9-]+$ (dont "..", "/", "\\") fait echouer le build. */

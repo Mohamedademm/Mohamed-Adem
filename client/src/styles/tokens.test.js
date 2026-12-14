@@ -67,8 +67,101 @@ describe('tokens', () => {
     const base = readFileSync(join(here, 'base.css'), 'utf8');
     expect(base).toMatch(/font-display:\s*swap/);
     expect(base).not.toMatch(/https?:\/\//);
-    expect(common['font-display']).toMatch(/Space Grotesk/);
-    expect(common['font-body']).toMatch(/Inter/);
+    expect(common['font-display']).toMatch(/^'Raleway'/);
+    expect(common['font-body']).toMatch(/^'Raleway'/);
+    expect(common['font-display']).not.toMatch(/Space Grotesk|Inter/);
+    expect(common['font-body']).not.toMatch(/Space Grotesk|Inter/);
+  });
+
+  // T9.4 : jetons de l'ancien site
+  describe('jetons T9.4', () => {
+    const names = [
+      'gradient-body',
+      'section-overlay',
+      'color-nav',
+      'color-nav-sticky',
+      'color-footer',
+      'color-button',
+      'color-button-hover',
+      'shadow-card',
+      'shadow-card-hover',
+      'border-tech',
+      'radius-xs',
+      'scrollbar-track',
+      'scrollbar-thumb',
+    ];
+    it('tokens.css definit --gradient-body, --color-nav, --color-footer, --color-button, --shadow-card (sombre et clair)', () => {
+      for (const n of names) {
+        expect(dark[n] ?? common[n], `sombre ${n}`).toBeTruthy();
+        expect(light[n] ?? common[n], `clair ${n}`).toBeTruthy();
+      }
+      // Valeurs de l'ancien site (DESIGN.md sections 1 a 3).
+      expect(dark['color-nav'].toLowerCase()).toBe('#181a27');
+      expect(dark['color-footer'].toLowerCase()).toBe('#0a0416');
+      expect(dark['color-button'].toLowerCase()).toBe('#623686');
+      expect(dark['gradient-body']).toMatch(/270deg.*#1b1429.*#140f23/i);
+      expect(common['radius-xs']).toBe('5px');
+      // Les jetons de theme sont redefinis en clair (pas un heritage silencieux du sombre).
+      for (const n of ['gradient-body', 'color-nav', 'color-footer', 'color-button', 'shadow-card']) {
+        expect(block(String.raw`:root\[data-theme='light'\]`)[n], `clair redefini ${n}`).toBeTruthy();
+      }
+    });
+    for (const [name, t] of Object.entries(themes)) {
+      it(`contraste texte blanc / --color-button >= 4.5 (${name})`, () => {
+        expect(ratio('#ffffff', t['color-button'])).toBeGreaterThanOrEqual(4.5);
+        expect(ratio('#ffffff', t['color-button-hover'])).toBeGreaterThanOrEqual(4.5);
+      });
+      it(`contraste accent / fond >= 4.5 (${name})`, () => {
+        expect(ratio(t['color-accent'], t['color-bg'])).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    it('contraste accent sur le degrade de fond (extremites) >= 4.5 en sombre', () => {
+      for (const bg of ['#1b1429', '#140f23']) expect(ratio(dark['color-accent'], bg)).toBeGreaterThanOrEqual(4.5);
+    });
+    it('contraste texte sur navbar et footer >= 4.5 (sombre et clair)', () => {
+      for (const t of [dark, light]) {
+        for (const k of ['color-nav', 'color-footer']) expect(ratio(t['color-text'], t[k]), k).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    it('aucune @import ni URL externe dans les CSS', () => {
+      for (const f of ['tokens.css', 'base.css']) {
+        const s = readFileSync(join(here, f), 'utf8');
+        expect(s, f).not.toMatch(/https?:\/\//);
+        expect(s, f).not.toMatch(/@import\s+url\(/);
+        for (const [, target] of s.matchAll(/@import\s+['"]([^'"]+)['"]/g)) expect(target, f).toMatch(/^\.\//);
+        for (const [, u] of s.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) expect(u, f).toMatch(/^\/fonts\//);
+      }
+    });
+    it('@font-face Raleway avec font-display swap, repli ajuste (size-adjust) pour CLS', () => {
+      const base = readFileSync(join(here, 'base.css'), 'utf8');
+      const faces = [...base.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+      const ral = faces.filter((f) => /font-family:\s*'Raleway'/.test(f));
+      expect(ral.length).toBeGreaterThanOrEqual(3);
+      for (const f of ral) expect(f).toMatch(/font-display:\s*swap/);
+      expect(new Set(ral.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1]))).toEqual(new Set(['400', '500', '700']));
+      const fb = faces.find((f) => /font-family:\s*'Raleway Fallback'/.test(f));
+      expect(fb, 'repli ajuste').toBeTruthy();
+      expect(fb).toMatch(/size-adjust:/);
+      expect(fb).toMatch(/ascent-override:/);
+      expect(common['font-body']).toMatch(/'Raleway Fallback'/);
+    });
+    it('tailwind expose les nouveaux jetons sans couleur en dur', () => {
+      const tw = readFileSync(join(here, '../../tailwind.config.js'), 'utf8');
+      for (const k of ["'nav-sticky'", 'footer', "button: v('color-button')", "'button-hover'", "card: v('shadow-card')", "xs: v('radius-xs')"]) {
+        expect(tw, k).toContain(k);
+      }
+    });
+    it('Button utilise --color-button avec texte blanc', () => {
+      const src = readFileSync(join(here, '../components/ui/Button.jsx'), 'utf8');
+      expect(src).toMatch(/primary:[^\n]*\bbg-button text-white\b/);
+      expect(src).toMatch(/primary:[^\n]*hover:bg-button-hover/);
+    });
+    it('Card et GlassCard utilisent l ombre violette', () => {
+      const card = readFileSync(join(here, '../components/ui/Card.jsx'), 'utf8');
+      const glass = readFileSync(join(here, '../components/ui/GlassCard.jsx'), 'utf8');
+      expect(card).toMatch(/(^|[\s"'`])shadow-card([\s"'`]|$)/);
+      expect(glass).toMatch(/(^|[\s"'`])shadow-card([\s"'`]|$)/);
+    });
   });
 
   it('fonts: woff2 files exist when referenced, otherwise the system stack is documented', () => {

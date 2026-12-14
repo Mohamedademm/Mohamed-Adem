@@ -9,6 +9,9 @@ const LINKS = [
   { to: '/admin', key: 'nav.dashboard', end: true },
   { to: '/admin/projects', key: 'nav.projects' },
   { to: '/admin/messages', key: 'nav.messages' },
+  { to: '/admin/content', key: 'nav.content', ns: 'adminContent' },
+  { to: '/admin/cv', key: 'nav.cv', ns: 'adminContent' },
+  { to: '/admin/backup', key: 'nav.backup', ns: 'adminContent' },
 ];
 
 /** Robots : noindex, nofollow pour toute la zone admin (meta posee a l'affichage, retiree au depart). */
@@ -28,6 +31,7 @@ export function useAdminNoindex() {
 /** Cadre admin : pas de Starfield, pas de pied public, aucun lien vers l'admin depuis le site public. */
 export default function AdminLayout() {
   const t = useT('admin');
+  const tc = useT('adminContent');
   const { status, admin, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -76,7 +80,7 @@ export default function AdminLayout() {
                   end={l.end}
                   className="inline-flex min-h-touch items-center rounded-md px-3 text-sm text-muted hover:text-text aria-[current=page]:bg-surface aria-[current=page]:text-text"
                 >
-                  {t(l.key)}
+                  {(l.ns ? tc : t)(l.key)}
                 </NavLink>
               ))}
             </nav>

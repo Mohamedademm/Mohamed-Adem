@@ -12,7 +12,7 @@ import { projectsSeed } from '../server/src/seed/projects.seed.js';
 
 export const PLACEHOLDER_HOST = 'https://example.invalid';
 // Chemins logiques (sans langue) : '/' = accueil (/fr/ et /en/). La racine "/" du site (redirection) et /admin n'y figurent jamais.
-export const STATIC_PATHS = ['/', '/about', '/projects', '/contact'];
+export const STATIC_PATHS = ['/', '/about', '/projects', '/contact', '/resume'];
 
 export function resolveBase(raw) {
   const v = String(raw ?? '').trim().replace(/\/+$/, '');

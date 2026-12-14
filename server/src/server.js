@@ -3,6 +3,9 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createProjectsRouter } from './routes/projects.js';
+import { createSiteRouter } from './routes/site.js';
+import { createCvRouter } from './routes/cv.js';
+import { createBackupRouter } from './routes/backup.js';
 import { createContactRouter } from './routes/contact.js';
 import { createImportGithubRouter } from './routes/importGithub.js';
 
@@ -17,6 +20,9 @@ export function buildServerApp({ env, repos, github }) {
       app.use('/api/auth', createAuthRouter({ env }));
       app.use('/api/projects/import-github', createImportGithubRouter({ env, github }));
       app.use('/api/projects', createProjectsRouter({ env, repos }));
+      app.use('/api/site', createSiteRouter({ env, repos }));
+      app.use('/api/cv', createCvRouter({ env, repos }));
+      app.use('/api/admin', createBackupRouter({ env, repos }));
       app.use('/api', createContactRouter({ env, repos }));
     },
   });

@@ -8,7 +8,11 @@ export default function Footer() {
     <footer aria-label={t('footer.label')} className="border-t border-border bg-bg-elevated">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
         <p className="m-0 text-sm text-muted">
-          <span className="font-display font-bold text-text">{PROFILE.name}</span> · {t('footer.tagline')}
+          <span className="font-display font-bold text-text">{t('brand')}</span> · {t('footer.tagline')}
+        </p>
+        <p className="m-0 text-sm text-muted">
+          {t('footer.credit')}
+          <br />© {new Date().getFullYear()} {t('brand')}
         </p>
         <ul aria-label={t('footer.social')} className="m-0 flex list-none flex-wrap gap-2 p-0">
           {PROFILE.social.filter((s) => safeHttpUrl(s.url)).map((s) => (

@@ -66,9 +66,9 @@ describe('/design reserve au developpement', () => {
 });
 
 describe('prefixe "Texte provisoire" reserve a DEV', () => {
-  it('DEV : prefixe present sur l accueil', async () => {
-    await renderAt('/fr/');
-    expect(await screen.findByText(/^Texte provisoire : La présentation personnelle/, {}, SLOW)).toBeInTheDocument();
+  it('DEV : prefixe present sur une fiche projet (contenu a confirmer)', async () => {
+    await renderAt('/fr/projects/cafe-arabesque/');
+    expect((await screen.findAllByText(/^Texte provisoire : /, {}, SLOW)).length).toBeGreaterThan(0);
   });
 
   it('hors DEV : texte sans prefixe sur toutes les pages provisoires', async () => {

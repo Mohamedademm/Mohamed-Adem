@@ -14,6 +14,7 @@ const LINKS = [
   { href: '/about', key: 'nav.about' },
   { href: '/projects', key: 'nav.projects' },
   { href: '/contact', key: 'nav.contact' },
+  { href: '/resume', key: 'nav.resume' },
 ];
 
 /** "/en/projects/xyz/" -> "/projects" : le lien parent reste "page courante" (chemin logique, langue retiree). */
@@ -70,7 +71,7 @@ export default function Layout() {
       </a>
       <Starfield />
       <div className="flex min-h-screen flex-col">
-        <header onClick={onHeaderClick}>
+        <header onClick={onHeaderClick} className="sticky top-0 z-40">
           <Nav
             brand={t('brand')}
             label={t('nav.label')}

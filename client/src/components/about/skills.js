@@ -1,22 +1,12 @@
-// Competences : uniquement des technologies citees dans le profil de Mohamed (MongoDB, Express, React, Next.js,
-// Node, JavaScript, PHP, Go) ou presentes dans la `stack` d'un des 9 projets du seed. Aucun niveau, aucune duree.
-// Un test verifie chaque entree contre ces deux sources.
-export const SKILL_GROUPS = Object.freeze([
-  { id: 'front', labelKey: 'skills.front', items: ['JavaScript', 'TypeScript', 'React', 'Next.js'] },
-  { id: 'back', labelKey: 'skills.back', items: ['Node.js', 'Express', 'PHP', 'Go', 'Socket.io'] },
-  { id: 'data', labelKey: 'skills.data', items: ['MongoDB', 'PostgreSQL', 'Prisma'] },
-  { id: 'tools', labelKey: 'skills.tools', items: ['Vite', 'JWT', 'Zod', 'GitHub Actions'] },
-  { id: 'mobile', labelKey: 'skills.mobile', items: ['Flutter', 'ESP32', 'MQTT', 'MediaPipe', 'Wokwi'] },
+// Repli (decision A6, a confirmer par Mohamed) : tant que la base ne contient aucune competence, on affiche les
+// technologies deja citees dans le profil et la stack des projets du depot. Aucun niveau, aucune duree.
+const mk = (group, labels) => labels.map((label, order) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, group, iconKey: '', order }));
+
+export const FALLBACK_SKILLS = Object.freeze([
+  ...mk('skill', ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'PHP', 'Go', 'Flutter']),
+  ...mk('tool', ['Vite', 'Prisma', 'Socket.io', 'JWT', 'Zod', 'GitHub Actions', 'ESP32', 'MQTT']),
 ]);
 
-/** Technologies nommees dans le profil (liste fournie par Mohamed). */
-export const KNOWN_PROFILE_TECHS = Object.freeze([
-  'MongoDB',
-  'Express',
-  'React',
-  'Next.js',
-  'Node.js',
-  'JavaScript',
-  'PHP',
-  'Go',
-]);
+const KEY = /^[\w-]+\.(png|jpe?g|webp|svg)$/i;
+/** Cle de portrait -> chemin local sur ; toute autre valeur (chemin, URL, balise) est ignoree. */
+export const portraitSrc = (key) => (typeof key === 'string' && KEY.test(key) ? `/images/${key}` : null);

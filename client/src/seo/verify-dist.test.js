@@ -115,6 +115,13 @@ describe('verify-dist : une regle, un fixture casse', () => {
     expect(broken('indexable', (f) => f.edit('fr/index.html', (s) => s.replace('</div></body>', '<a href="/fr/inconnu/">x</a></div></body>')))).toContain('lien interne sans cible');
     expect(broken('indexable', (f) => rmSync(f.file('assets/app.js')))).toContain('lien interne sans cible');
   });
+  it('verify-dist: exempte /api/cv/file mais rejette tout autre lien /api/', () => {
+    const add = (href) => (f) => f.edit('fr/index.html', (s) => s.replace('</div></body>', `<a href="${href}">x</a></div></body>`));
+    expect(broken('indexable', add('/api/cv/file'))).not.toContain('lien interne sans cible');
+    expect(broken('indexable', add('/api/cv/file?lang=fr'))).not.toContain('lien interne sans cible');
+    expect(broken('indexable', add('/api/autre'))).toContain('lien interne sans cible');
+    expect(broken('indexable', add('/api/cv/file/../secret'))).toContain('lien interne sans cible');
+  });
   it('verify-dist: rejette loc du sitemap sans fichier', () => {
     expect(broken('indexable', (f) => f.edit('sitemap.xml', (s) => s.replace('</urlset>', `<url><loc>${BASE}/fr/fantome/</loc></url></urlset>`)))).toContain('loc du sitemap sans fichier');
   });

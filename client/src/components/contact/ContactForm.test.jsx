@@ -42,8 +42,9 @@ describe('Contact : envoi', () => {
     setup();
     fill();
     submit();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [url, init] = fetchMock.mock.calls[0];
+    const sent = () => fetchMock.mock.calls.filter(([u]) => u === '/api/contact');
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    const [url, init] = sent()[0];
     expect(url).toBe('/api/contact');
     expect(url).not.toContain('?');
     expect(init.method).toBe('POST');

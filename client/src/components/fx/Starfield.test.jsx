@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
-import Starfield, { computeStarCount, MAX_DPR, MAX_STARS, RESIZE_DEBOUNCE_MS, shouldRegenerate } from './Starfield.jsx';
+import Starfield, { computeStarCount, MAX_DPR, MAX_STARS, RESIZE_DEBOUNCE_MS, shouldRegenerate, STAR_COUNT } from './Starfield.jsx';
 
 function mockMatchMedia(reduced) {
   window.matchMedia = vi.fn().mockImplementation((q) => ({
@@ -73,10 +73,71 @@ describe('Starfield', () => {
     expect(raf).toHaveBeenCalled();
   });
 
-  it('star count capped', () => {
-    expect(computeStarCount(1000, 1000)).toBeGreaterThan(computeStarCount(300, 300));
-    expect(computeStarCount(10000, 10000)).toBe(MAX_STARS);
+  it('star count : 160 etoiles fixes (decision A8), 0 sans surface', () => {
+    expect(STAR_COUNT).toBe(160);
+    expect(computeStarCount(1000, 1000)).toBe(160);
+    expect(computeStarCount(300, 300)).toBe(160);
     expect(computeStarCount(0, 500)).toBe(0);
+  });
+
+  describe('A8 : clic et derive', () => {
+    const recordingCtx = (arcs) =>
+      new Proxy({}, { get: (_, k) => (k === 'arc' ? (x, y, r) => arcs.push({ x, y, r }) : () => {}), set: () => true });
+
+    it('clic ajoute une etoile et plafonne a N', () => {
+      mockMatchMedia(false);
+      const arcs = [];
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => recordingCtx(arcs));
+      render(<Starfield />);
+      const tick = raf.mock.calls.at(-1)[0];
+      let t = 1000;
+      const frame = () => {
+        arcs.length = 0;
+        t += 40;
+        tick(t);
+        return arcs.length;
+      };
+      expect(frame()).toBe(STAR_COUNT);
+      act(() => { window.dispatchEvent(new MouseEvent('click', { clientX: 10, clientY: 20 })); });
+      expect(frame()).toBe(STAR_COUNT + 1);
+      for (let i = 0; i < MAX_STARS + 50; i += 1) act(() => { window.dispatchEvent(new MouseEvent('click', { clientX: 5, clientY: 5 })); });
+      expect(frame()).toBe(MAX_STARS);
+    });
+
+    it('derive vers la droite', () => {
+      mockMatchMedia(false);
+      const arcs = [];
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => recordingCtx(arcs));
+      render(<Starfield />);
+      const tick = raf.mock.calls.at(-1)[0];
+      tick(1000);
+      arcs.length = 0;
+      tick(1040);
+      const before = arcs.map((a) => a.x);
+      arcs.length = 0;
+      tick(1080);
+      const after = arcs.map((a) => a.x);
+      const moved = after.filter((x, i) => x > before[i]).length;
+      const back = after.filter((x, i) => x < before[i] - 1).length; // bouclage exclu
+      expect(moved).toBeGreaterThan(STAR_COUNT * 0.9);
+      expect(back).toBeLessThan(3);
+    });
+
+    it('etoiles de taille 1 (rayon <= 1)', () => {
+      mockMatchMedia(false);
+      const arcs = [];
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => recordingCtx(arcs));
+      render(<Starfield />);
+      expect(arcs.length % STAR_COUNT).toBe(0); // 160 par image (l'effet peut dessiner 2 fois au montage)
+      expect(Math.max(...arcs.map((a) => a.r))).toBeLessThanOrEqual(1);
+    });
+
+    it('pas d ecouteur de clic sous reduced-motion', () => {
+      mockMatchMedia(true);
+      const add = vi.spyOn(window, 'addEventListener');
+      render(<Starfield />);
+      expect(add.mock.calls.map((c) => c[0])).not.toContain('click');
+    });
   });
 
   describe('cadence et DPR', () => {

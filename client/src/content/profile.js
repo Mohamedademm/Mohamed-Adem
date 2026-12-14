@@ -1,20 +1,11 @@
-// Faits publics connus uniquement (aucun e-mail, telephone, diplome ni employeur).
-// Source de l'intitule : la bio du profil GitHub public de Mohamed ("Developpeur full stack MERN") ; fait confirme par
-// le chef de projet. Il est repris dans les locales (home.lead, common footer.tagline) : un test garde la coherence.
-// Les technologies de la page A propos sont celles de ses depots (section "utilise dans mes projets").
-import { safeHttpUrl } from './safeUrl.js';
-
-// Liens sociaux normalises et filtres des la definition (http(s) seulement, sans identifiants).
-const SOCIAL = [
-  { id: 'github', label: 'GitHub', url: 'https://github.com/Mohamedademm' },
-  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/mohamed-adem-20mt047147' },
-  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/adem.mohamed0' },
-]
-  .map((s) => Object.freeze({ ...s, url: safeHttpUrl(s.url) }))
-  .filter((s) => s.url !== null);
+// Alias de compatibilite (T9.6) : le profil vient desormais du contenu du site (site.snapshot.json, genere depuis le seed
+// serveur par scripts/gen-snapshot.mjs). Les composants dynamiques utilisent useSite() ; cet alias fige sert aux modules
+// sans React (JSON-LD, tests) et aux composants non encore migres. Aucun e-mail, telephone ni diplome.
+import snapshot from './site.snapshot.json';
+import { selectSocial } from './site.js';
 
 export const PROFILE = Object.freeze({
-  name: 'BEN AMARA Mohamed',
-  headline: Object.freeze({ fr: 'Développeur full stack MERN', en: 'MERN full stack developer' }),
-  social: Object.freeze(SOCIAL),
+  name: snapshot.profile.name,
+  headline: Object.freeze({ ...snapshot.profile.headline }),
+  social: Object.freeze(selectSocial(snapshot).map((s) => Object.freeze({ id: s.id, label: s.label, url: s.url }))),
 });

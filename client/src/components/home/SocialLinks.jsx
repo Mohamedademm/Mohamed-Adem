@@ -1,17 +1,22 @@
 import { ExternalLink } from 'lucide-react';
-import { PROFILE } from '../../content/profile.js';
-import { safeHttpUrl } from '../../content/safeUrl.js';
+import { useSite } from '../../content/SiteContext.jsx';
+import { selectSocial } from '../../content/site.js';
+import { cleanSocialUrl } from './socialUrl.js';
 import { useT } from '../../i18n/useT.js';
 import Section from '../ui/Section.jsx';
 
 /** Liste de liens sociaux (pastilles 44 px + icone lien externe), partagee Accueil / Contact. */
 export function SocialLinkList({ newTabLabel, className = 'flex-wrap', ...rest }) {
+  const site = useSite();
+  const links = selectSocial(site)
+    .map((s) => ({ ...s, url: cleanSocialUrl(s.url) }))
+    .filter((s) => s.url);
   return (
     <ul {...rest} className={`m-0 flex list-none gap-3 p-0 ${className}`}>
-      {PROFILE.social.filter((s) => safeHttpUrl(s.url)).map((s) => (
+      {links.map((s) => (
         <li key={s.id}>
           <a
-            href={safeHttpUrl(s.url)}
+            href={s.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-touch items-center justify-between gap-2 rounded-md border border-border bg-surface px-5 font-semibold text-text transition-colors duration-fast ease-out hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

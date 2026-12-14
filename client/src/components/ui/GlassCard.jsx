@@ -6,7 +6,7 @@ export default function GlassCard({ as: Tag = 'div', className, children, ...res
     <Tag
       {...rest}
       className={clsx(
-        'min-w-0 rounded-lg border border-border bg-[var(--glass-bg)] p-6 shadow-md backdrop-blur-[var(--glass-blur)]',
+        'min-w-0 rounded-lg border border-border bg-[var(--glass-bg)] p-6 shadow-card backdrop-blur-[var(--glass-blur)]',
         className,
       )}
     >

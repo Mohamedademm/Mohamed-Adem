@@ -23,6 +23,9 @@ const Login = pageFor('Login');
 const Dashboard = pageFor('Dashboard');
 const Projects = pageFor('Projects');
 const Messages = pageFor('Messages');
+const Content = pageFor('Content');
+const Cv = pageFor('Cv'); // T9.11 : pages/Cv/index.jsx
+const Backup = pageFor('Backup'); // T9.11 : pages/Backup/index.jsx
 
 function Fallback() {
   const t = useT('admin');
@@ -45,6 +48,9 @@ export default function AdminRoutes() {
               <Route index element={<Dashboard />} />
               <Route path="projects/*" element={<Projects />} />
               <Route path="messages/*" element={<Messages />} />
+              <Route path="content/*" element={<Content />} />
+              <Route path="cv/*" element={<Cv />} />
+              <Route path="backup/*" element={<Backup />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>

@@ -6,11 +6,17 @@ import { useT } from '../../../i18n/useT.js';
 import { adminApi } from '../../../api/admin.js';
 import { LoadState, useFormatDate } from '../Messages/shared.jsx';
 import { useAdminData } from '../Messages/useAdminData.js';
+import { fill, useFormatDay, useFormatSize } from '../Cv/files.js';
 
 const load = async (signal) => {
-  const [projects, messages] = await Promise.all([
+  const [projects, messages, cv] = await Promise.all([
     adminApi.get('/api/projects/admin', { signal }),
     adminApi.get('/api/messages?page=1&limit=5', { signal }),
+    // La carte CV est facultative : 404 (aucun CV publie) ou echec = carte "aucun CV", jamais une erreur de page.
+    adminApi.get('/api/cv', { signal }).catch((err) => {
+      if (signal?.aborted) throw err;
+      return null;
+    }),
   ]);
   const items = Array.isArray(projects?.items) ? projects.items : [];
   const published = items.filter((p) => p.published !== false).length;
@@ -19,6 +25,7 @@ const load = async (signal) => {
     drafts: items.length - published,
     unread: Number(messages?.unread) || 0,
     latest: Array.isArray(messages?.messages) ? messages.messages : [],
+    cv: cv?.cv && typeof cv.cv === 'object' ? { size: cv.cv.size, publishedAt: cv.cv.publishedAt } : null,
   };
 };
 
@@ -33,6 +40,9 @@ function Counter({ label, value }) {
 
 export default function Dashboard() {
   const t = useT('admin');
+  const tCv = useT('adminCv');
+  const day = useFormatDay();
+  const size = useFormatSize();
   const fmt = useFormatDate();
   const { status, data, networkError, reload } = useAdminData(load, []);
   const titleRef = useRef(null);
@@ -55,6 +65,17 @@ export default function Dashboard() {
             <Counter label={t('dashboard.projectsDrafts')} value={data.drafts} />
             <Counter label={t('dashboard.messagesUnread')} value={data.unread} />
           </ul>
+          <GlassCard as="section" aria-labelledby="cv-card-title">
+            <h2 id="cv-card-title" className="font-display text-xl font-semibold">
+              {tCv('dashboard.title')}
+            </h2>
+            <p className="mt-1 text-muted">
+              {data.cv ? fill(tCv('dashboard.meta'), { date: day(data.cv.publishedAt), size: size(data.cv.size) }) : tCv('dashboard.none')}
+            </p>
+            <Link to="/admin/cv" className="mt-2 inline-flex min-h-touch items-center text-accent underline underline-offset-4">
+              {tCv('dashboard.manage')}
+            </Link>
+          </GlassCard>
           <section aria-labelledby="latest-title">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="latest-title" className="font-display text-xl font-semibold">

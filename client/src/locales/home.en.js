@@ -1,12 +1,11 @@
 // Namespace "home" (owner: T4.2). "provisional.*" = placeholder text declared in content/provisional.js.
 export default {
-  title: 'BEN AMARA Mohamed',
   lead: 'MERN full stack developer',
-  tagline: 'From server to interface, I build websites and applications.',
-  'provisional.intro': 'The personal introduction will be added soon.',
   'cta.projects': 'See my projects',
   'cta.contact': 'Get in touch',
   'stack.label': 'Main technologies',
+  'typed.pause': 'Pause animation',
+  'typed.play': 'Resume animation',
   'projects.title': 'Featured projects',
   'projects.lead': 'A glimpse of what I have built.',
   'projects.loading': 'Loading projects…',

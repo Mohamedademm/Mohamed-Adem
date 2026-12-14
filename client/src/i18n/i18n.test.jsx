@@ -45,7 +45,16 @@ describe('parite des cles fr/en', () => {
   it('chaque fichier de locales est branche dans le catalogue (namespaces x 2 langues)', () => {
     const names = Object.keys(localeFiles).map((p) => p.split('/').pop()).sort();
     const expected = NAMESPACES.flatMap((ns) => LANGS.map((l) => `${ns}.${l}.js`)).sort();
-    expect(names).toEqual(expected);
+    // T9.6 : les namespaces de la phase 9 peuvent ne pas avoir encore leurs fichiers (ajoutes par T9.7, T9.8, T9.10, T9.11).
+    const optional = new Set(
+      ['resume', 'aboutV2', 'adminContent', 'adminCv', 'adminBackup'].flatMap((ns) => LANGS.map((l) => `${ns}.${l}.js`)),
+    );
+    expect(names.filter((n) => !expected.includes(n))).toEqual([]);
+    expect(expected.filter((n) => !names.includes(n) && !optional.has(n))).toEqual([]);
+    // Un namespace de la phase 9 a ses deux langues ou aucune.
+    for (const ns of ['resume', 'aboutV2', 'adminContent', 'adminCv', 'adminBackup']) {
+      expect(names.includes(`${ns}.fr.js`), ns).toBe(names.includes(`${ns}.en.js`));
+    }
   });
 });
 

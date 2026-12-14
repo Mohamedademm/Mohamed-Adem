@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from './useReducedMotion.js';
 
-export const MAX_STARS = 220;
+export const STAR_COUNT = 160; // decision A8 (ancien site)
+export const MAX_STARS = 220; // plafond, clics compris
 export const MAX_DPR = 1.5;
 export const MOBILE_MAX_WIDTH = 768; // en dessous : DPR 1
 export const FRAME_MS = 1000 / 30; // plafond 30 images/s
 const FRAME_TOLERANCE_MS = 2; // ne saute pas une image sur ecran 60 Hz (2 x 16,7 ms)
-const AREA_PER_STAR = 6000; // css px^2 per star
 export const RESIZE_DEBOUNCE_MS = 150;
 
 /** Les etoiles sont en fractions de la surface : seul un changement de largeur justifie d'en retirer d'autres.
@@ -15,20 +15,25 @@ export function shouldRegenerate(prevWidth, nextWidth) {
   return prevWidth !== nextWidth;
 }
 
-/** Star count proportional to surface, capped. */
+/** Nombre d'etoiles : fixe (160), 0 sans surface. */
 export function computeStarCount(width, height) {
-  const n = Math.floor((Math.max(0, width) * Math.max(0, height)) / AREA_PER_STAR);
-  return Math.min(MAX_STARS, Math.max(0, n));
+  return width > 0 && height > 0 ? STAR_COUNT : 0;
+}
+
+function makeStar(x = Math.random(), y = Math.random()) {
+  return {
+    x,
+    y,
+    r: 1, // taille 1 (ancien site)
+    a: 0.3 + Math.random() * 0.7,
+    s: 0.002 + Math.random() * 0.002, // derive vers la droite (fraction de la largeur / s, ~ .05 px/image)
+    p: Math.random() * Math.PI * 2, // phase du clignotement
+    f: 0.8 + Math.random() * 1.6, // vitesse du clignotement (rad/s)
+  };
 }
 
 function makeStars(count) {
-  return Array.from({ length: count }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 0.4 + Math.random() * 1.1,
-    a: 0.3 + Math.random() * 0.7,
-    s: 0.002 + Math.random() * 0.01, // drift speed (fraction of height / s)
-  }));
+  return Array.from({ length: count }, () => makeStar());
 }
 
 export default function Starfield({ className = '' }) {
@@ -45,6 +50,7 @@ export default function Starfield({ className = '' }) {
     let stars = [];
     let raf = 0;
     let last = 0;
+    let clock = 0; // secondes cumulees (clignotement)
     let color = 'white';
     let light = false;
     let haloA = 'white';
@@ -90,7 +96,8 @@ export default function Starfield({ className = '' }) {
       }
       ctx.fillStyle = color;
       for (const s of stars) {
-        ctx.globalAlpha = light ? 0.55 + s.a * 0.45 : s.a;
+        const blink = 0.65 + 0.35 * Math.sin(clock * s.f + s.p);
+        ctx.globalAlpha = (light ? 0.55 + s.a * 0.45 : s.a) * blink;
         ctx.beginPath();
         ctx.arc(s.x * w, s.y * h, light ? s.r * 1.5 : s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -105,9 +112,10 @@ export default function Starfield({ className = '' }) {
       }
       const dt = last ? Math.min((t - last) / 1000, 0.1) : 0;
       last = t;
+      clock += dt;
       for (const s of stars) {
-        s.y += s.s * dt;
-        if (s.y > 1) s.y = 0;
+        s.x += s.s * dt;
+        if (s.x > 1) s.x = 0;
       }
       draw();
       raf = requestAnimationFrame(tick);
@@ -122,6 +130,12 @@ export default function Starfield({ className = '' }) {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
     };
+    const onClick = (e) => {
+      if (stars.length >= MAX_STARS || !w || !h) return;
+      const x = Math.min(1, Math.max(0, e.clientX / w));
+      const y = Math.min(1, Math.max(0, e.clientY / h));
+      if (Number.isFinite(x) && Number.isFinite(y)) stars.push(makeStar(x, y));
+    };
     const onVisibility = () => (document.hidden ? stop() : start());
 
     readPalette();
@@ -131,6 +145,7 @@ export default function Starfield({ className = '' }) {
     themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (!reduced) {
       document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('click', onClick);
       if (!document.hidden) start();
     }
 
@@ -139,6 +154,7 @@ export default function Starfield({ className = '' }) {
       clearTimeout(timer);
       themeObserver?.disconnect();
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('click', onClick);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [reduced]);

@@ -1,4 +1,4 @@
-import Provisional from '../content/Provisional.jsx';
+import ContactInfo from '../components/contact/ContactInfo.jsx';
 import { SocialLinkList } from '../components/home/SocialLinks.jsx';
 import { useT } from '../i18n/useT.js';
 import Seo from '../seo/Seo.jsx';
@@ -25,10 +25,7 @@ export default function Contact() {
           </h2>
           <p className="mt-0">{t('social')}</p>
           <SocialLinkList newTabLabel={t('social.newTab')} className="flex-col items-stretch" />
-          <p>
-            {t('provisional.email')}
-            <Provisional id="contact.email" />
-          </p>
+          <ContactInfo />
         </GlassCard>
       </div>
     </div>

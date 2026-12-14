@@ -18,14 +18,14 @@ const renderBadge = (id) =>
 
 describe('<Provisional />', () => {
   it('affiche le badge "À compléter" en developpement', () => {
-    const { container } = renderBadge('about.bio');
+    const { container } = renderBadge('contact.email');
     expect(screen.getByText('À compléter')).toBeInTheDocument();
-    expect(container.querySelector('[data-provisional="about.bio"]')).toHaveAttribute('title');
+    expect(container.querySelector('[data-provisional="contact.email"]')).toHaveAttribute('title');
   });
 
   it('badge absent quand import.meta.env.DEV est faux', () => {
     vi.stubEnv('DEV', false);
-    const { container } = renderBadge('about.bio');
+    const { container } = renderBadge('contact.email');
     expect(screen.queryByText('À compléter')).not.toBeInTheDocument();
     expect(container).toBeEmptyDOMElement();
   });

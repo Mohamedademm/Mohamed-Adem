@@ -13,6 +13,7 @@ const About = lazy(() => import('./pages/About.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
+const Resume = lazy(() => import('./pages/Resume.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 // Administration : un seul chunk separe, hors Layout public, jamais lie depuis le site public.
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="projects" element={page(<Projects />)} />
           <Route path="projects/:slug" element={page(<ProjectDetail />)} />
           <Route path="contact" element={page(<Contact />)} />
+          <Route path="resume" element={page(<Resume />)} />
           <Route path="*" element={page(<NotFound />)} />
         </Route>
       ))}

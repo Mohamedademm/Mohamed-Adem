@@ -34,7 +34,7 @@ afterAll(() => dist && rmSync(dist, { recursive: true, force: true }));
 
 describe('prerender', () => {
   it('dist contient toutes les pages (4 x 2 + projets x 2 + 404 + racine)', () => {
-    const expected = 4 * 2 + slugs.length * 2 + 2;
+    const expected = 5 * 2 + slugs.length * 2 + 2;
     expect(htmlFiles()).toHaveLength(expected);
     for (const f of ['index.html', '404.html', 'fr/index.html', 'en/about/index.html', 'fr/projects/index.html', 'en/contact/index.html', `fr/projects/${slugs[0]}/index.html`]) expect(existsSync(join(dist, f)), f).toBe(true);
   });
@@ -144,6 +144,6 @@ describe('routes.mjs', () => {
   });
 
   it('listPages : 4 x 2 + projets x 2 + 404 + racine', () => {
-    expect(listPages(['a-b'])).toHaveLength(8 + 2 + 2);
+    expect(listPages(['a-b'])).toHaveLength(10 + 2 + 2);
   });
 });

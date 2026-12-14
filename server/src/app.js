@@ -30,7 +30,9 @@ export function createApp({ env, register } = {}) {
     res.set('X-Robots-Tag', 'noindex, nofollow');
     next();
   });
-  app.use(express.json({ limit: '100kb' }));
+  // Default JSON limit 100 Ko. The one exception: the admin import (1 Mo, parsed in its own router AFTER auth + CSRF).
+  const jsonParser = express.json({ limit: '100kb' });
+  app.use((req, res, next) => (req.path === '/api/admin/import' ? next() : jsonParser(req, res, next)));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });

@@ -5,13 +5,6 @@
 export const PROVISIONAL_PAGES = Object.freeze(['home', 'about', 'projects', 'contact']);
 
 export const PROVISIONAL = Object.freeze([
-  { id: 'home.intro', page: 'home', needs: "Texte d'accroche / presentation personnelle de l'accueil." },
-  { id: 'about.bio', page: 'about', needs: 'Biographie (quelques phrases a la premiere personne).' },
-  { id: 'about.photo', page: 'about', needs: 'Photo de profil (fichier image et texte alternatif).' },
-  { id: 'about.education', page: 'about', needs: 'Formation : diplomes, etablissements, annees.' },
-  { id: 'about.experience', page: 'about', needs: 'Experiences : postes, employeurs, periodes, missions.' },
-  { id: 'about.journey', page: 'about', needs: 'Parcours : fil de ton histoire professionnelle.' },
-  { id: 'about.cv', page: 'about', needs: 'Fichier CV (PDF) a telecharger.' },
   { id: 'projects.screenshots', page: 'projects', needs: "Captures d'ecran et/ou demos des projets." },
   { id: 'projects.placeholder', page: 'projects', needs: 'Remplacer les emplacements de visuels par les vraies captures (galerie des projets).' },
   { id: 'projects.toConfirm', page: 'projects', needs: 'Relire et confirmer les textes des projets marques toConfirm dans le seed.' },

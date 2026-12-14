@@ -22,7 +22,7 @@ export function tagToHtml({ tag, attrs = {}, text }) {
   return `<${tag}${a} data-seo-default>`;
 }
 
-const CHUNKS = { home: 'Home', about: 'About', projects: 'Projects', contact: 'Contact', project: 'ProjectDetail', notFound: 'NotFound' };
+const CHUNKS = { home: 'Home', about: 'About', projects: 'Projects', contact: 'Contact', resume: 'Resume', project: 'ProjectDetail', notFound: 'NotFound' };
 
 /** Parametres du head et chunk lazy d'une URL publique ('/fr/about/', '/', '/404/'). */
 export function pageSpec(url) {
@@ -35,7 +35,7 @@ export function pageSpec(url) {
     if (!project) throw new Error(`projet inconnu du snapshot : ${m[1]}`);
     return { head: { ...projectMeta(project, lang), route: 'projects', lang, path: rest, jsonLd: [projectLd(project, lang)] }, lang, chunk: CHUNKS.project };
   }
-  const route = { '/': 'home', '/about': 'about', '/projects': 'projects', '/contact': 'contact' }[rest];
+  const route = { '/': 'home', '/about': 'about', '/projects': 'projects', '/contact': 'contact', '/resume': 'resume' }[rest];
   if (!route) throw new Error(`route non prerendue : ${url}`);
   return { head: { route, lang, path: rest, jsonLd: route === 'home' ? [personLd()] : [] }, lang, chunk: CHUNKS[route] };
 }

@@ -21,7 +21,7 @@ function idsUsedInSources() {
   return used;
 }
 
-/** ids implicites des locales : cle "provisional.bio" du namespace about -> "about.bio". */
+/** ids implicites des locales : cle "provisional.bio" du namespace about -> "contact.email". */
 function idsInLocales() {
   const ids = new Map();
   for (const lang of Object.keys(CATALOG)) {
@@ -73,7 +73,7 @@ describe('registre des textes provisoires', () => {
   });
 
   it('isProvisional reflete le registre', () => {
-    expect(isProvisional('about.bio')).toBe(true);
+    expect(isProvisional('contact.email')).toBe(true);
     expect(isProvisional('about.inconnu')).toBe(false);
   });
 });

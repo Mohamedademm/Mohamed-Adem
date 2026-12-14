@@ -1,12 +1,11 @@
 // Namespace "home" (proprietaire : T4.2). "provisional.*" = texte provisoire declare dans content/provisional.js.
 export default {
-  title: 'BEN AMARA Mohamed',
   lead: 'Développeur full stack MERN',
-  tagline: 'Du serveur à l’interface, je conçois des sites web et des applications.',
-  'provisional.intro': 'La présentation personnelle sera ajoutée prochainement.',
   'cta.projects': 'Voir mes projets',
   'cta.contact': 'Me contacter',
   'stack.label': 'Technologies principales',
+  'typed.pause': 'Pause animation',
+  'typed.play': 'Reprendre animation',
   'projects.title': 'Projets à la une',
   'projects.lead': 'Un aperçu de mes réalisations.',
   'projects.loading': 'Chargement des projets…',

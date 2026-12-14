@@ -3,23 +3,42 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Polices auto-hebergees : aucun fichier telecharge pour l'instant.
+/* Polices auto-hebergees : aucun fichier telecharge pour l'instant (decision A4 en attente).
    local() n'effectue aucun appel reseau ; la pile systeme (tokens.css) prend le relais.
-   A remplacer par des woff2 dans client/public/fonts/ apres accord. */
+   A remplacer par des woff2 Raleway (latin + latin-ext, 400/500/700) dans client/public/fonts/ apres accord,
+   en ajoutant une source url() vers ce dossier avant local(), et un preload d'UNE seule police dans index.html. */
 @font-face {
-  font-family: 'Space Grotesk';
+  font-family: 'Raleway';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: local('Space Grotesk');
+  src: local('Raleway'), local('Raleway Regular'), local('Raleway-Regular');
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Raleway';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 500;
   font-display: swap;
-  src: local('Inter');
+  src: local('Raleway Medium'), local('Raleway-Medium');
+}
+
+@font-face {
+  font-family: 'Raleway';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Raleway Bold'), local('Raleway-Bold');
+}
+
+/* Repli aligne sur les metriques de Raleway (CLS). Valeurs ESTIMEES, a mesurer avec le woff2 reel (non verifie). */
+@font-face {
+  font-family: 'Raleway Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 106%;
+  ascent-override: 88.7%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
 }
 
 @layer base {
@@ -35,7 +54,28 @@
     margin: 0;
     min-height: 100vh;
     background-color: var(--color-bg);
+    background-image: var(--gradient-body);
+    background-attachment: fixed;
     color: var(--color-text);
+  }
+
+  * {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 12px;
   }
 
   h1,

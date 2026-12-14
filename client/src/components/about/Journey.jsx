@@ -1,55 +1,44 @@
+import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
-import Provisional from '../../content/Provisional.jsx';
-import Card from '../ui/Card.jsx';
+import { pick } from '../../content/site.js';
 import Section from '../ui/Section.jsx';
-import NavButton from '../home/NavButton.jsx';
+import { period } from './period.js';
 
-// Chaque bloc = un texte provisoire (cle de locale about.provisional.<id>) + son badge ; aucune date ni employeur.
-const BLOCKS = [
-  { id: 'education', titleKey: 'journey.education', textKey: 'provisional.education', badge: <Provisional id="about.education" /> },
-  { id: 'experience', titleKey: 'journey.experience', textKey: 'provisional.experience', badge: <Provisional id="about.experience" /> },
-  { id: 'journey', titleKey: 'journey.journey', textKey: 'provisional.journey', badge: <Provisional id="about.journey" /> },
-];
-
-/** Parcours en liste ordonnee verticale (sans dates : provisoire), puis CV et appels a l'action. */
-export default function Journey() {
-  const t = useT('about');
+/** Experiences : rendues seulement si l'admin en a rempli. */
+export function Experience({ items }) {
+  const { lang } = useI18n();
+  const t = useT('aboutV2');
+  if (!items || items.length === 0) return null;
+  const sorted = [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   return (
-    <Section title={t('journey.title')} id="journey">
-      <p data-reveal className="-mt-4 mb-6 max-w-2xl text-muted">
-        {t('journey.lead')}
-      </p>
-      <ol className="m-0 list-none space-y-4 border-l-2 border-border p-0 pl-6">
-        {BLOCKS.map((b) => (
-          <li key={b.id} data-reveal className="relative">
-            <span aria-hidden="true" className="absolute -left-[1.9rem] top-6 h-3 w-3 rounded-full bg-accent shadow-halo" />
-            <Card as="section" aria-labelledby={`journey-${b.id}`}>
-              <h3 id={`journey-${b.id}`} className="m-0 mb-2 font-display text-lg font-bold">
-                {t(b.titleKey)}
-              </h3>
-              <p className="m-0 text-muted">
-                {t(b.textKey)}
-                {b.badge}
-              </p>
-            </Card>
+    <Section data-section="experience" id="about-experience" title={t('experience.title')}>
+      <ul className="m-0 flex list-none flex-col gap-4 p-0">
+        {sorted.map((x, i) => (
+          <li key={`${x.org}-${i}`} data-reveal className="min-w-0 break-words">
+            <p className="m-0 font-bold">{[pick(x.role, lang), x.org].filter(Boolean).join(' - ')}</p>
+            <p className="m-0 text-sm text-muted">{period(x.start, x.end, t('present'))}</p>
+            {pick(x.summary, lang) ? <p className="m-0">{pick(x.summary, lang)}</p> : null}
           </li>
         ))}
-      </ol>
-      <Card as="section" aria-labelledby="cv-title" data-reveal className="mt-8">
-        <h3 id="cv-title" className="m-0 mb-2 font-display text-lg font-bold">
-          {t('cv.title')}
-        </h3>
-        <p className="m-0 text-muted">
-          {t('provisional.cv')}
-          <Provisional id="about.cv" />
-        </p>
-      </Card>
-      <div data-reveal className="mt-8 flex flex-wrap gap-3">
-        <NavButton href="/projects">{t('cta.projects')}</NavButton>
-        <NavButton href="/contact" variant="secondary">
-          {t('cta.contact')}
-        </NavButton>
-      </div>
+      </ul>
+    </Section>
+  );
+}
+
+/** Langues parlees : rendues seulement si remplies. */
+export function Languages({ items }) {
+  const t = useT('aboutV2');
+  if (!items || items.length === 0) return null;
+  return (
+    <Section data-section="languages" id="about-languages" title={t('languages.title')}>
+      <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+        {items.map((l, i) => (
+          <li key={`${l.name}-${i}`} data-reveal>
+            <span className="font-bold">{l.name}</span>
+            {l.level ? <span className="text-muted"> : {l.level}</span> : null}
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

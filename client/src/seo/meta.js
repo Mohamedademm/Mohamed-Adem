@@ -23,6 +23,10 @@ export const META = Object.freeze({
     fr: { title: `Contact · ${NAME}`, description: `Contacter ${NAME} via le formulaire ou ses profils GitHub, LinkedIn et Instagram.` },
     en: { title: `Contact · ${NAME}`, description: `Get in touch with ${NAME} through the form or the GitHub, LinkedIn and Instagram profiles.` },
   },
+  resume: {
+    fr: { title: `Résumé · ${NAME}`, description: `Le CV de ${NAME}, développeur full stack MERN : consultation en ligne et téléchargement au format PDF.` },
+    en: { title: `Resume · ${NAME}`, description: `The resume of ${NAME}, MERN full stack developer: read it online or download it as a PDF.` },
+  },
   notFound: {
     fr: { title: `Page introuvable · ${NAME}`, description: 'Cette page n’existe pas ou a été déplacée.' },
     en: { title: `Page not found · ${NAME}`, description: 'This page does not exist or has been moved.' },

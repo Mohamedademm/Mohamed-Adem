@@ -12,9 +12,9 @@ const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
 }));
 
 describe('sitemap avec alternates', () => {
-  it('xmlns:xhtml declare et 2 x (4 pages + projets) entrees', () => {
+  it('xmlns:xhtml declare et 2 x (5 pages + projets) entrees', () => {
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
-    expect(entries).toHaveLength(2 * (4 + slugs.length));
+    expect(entries).toHaveLength(2 * (5 + slugs.length));
   });
 
   it('chaque loc a ses alternates reciproques', () => {

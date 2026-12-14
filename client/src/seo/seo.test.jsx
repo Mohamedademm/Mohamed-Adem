@@ -183,7 +183,7 @@ describe('sitemap et robots', () => {
   });
 
   it('buildSitemap, buildRobots, resolveBase', () => {
-    expect(buildSitemap(['a', 'b'], BASE).match(/<loc>/g)).toHaveLength(12);
+    expect(buildSitemap(['a', 'b'], BASE).match(/<loc>/g)).toHaveLength(14);
     expect(buildRobots(BASE)).toContain(`Sitemap: ${BASE}/sitemap.xml`);
     expect(resolveBase('pas une url')).toBe('https://example.invalid');
     expect(resolveBase(`${BASE}/`)).toBe(BASE);
