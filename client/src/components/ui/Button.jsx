@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 
 const base =
-  'inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-md px-5 py-2 font-body text-base font-semibold ' +
+  'inline-flex min-h-touch min-w-touch items-center justify-center border gap-2 rounded-md px-5 py-2 font-body text-base font-semibold ' +
   'transition-colors duration-fast ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const variants = {
-  primary: 'bg-accent text-accent-contrast hover:shadow-halo',
-  secondary: 'border border-border bg-surface text-text hover:border-accent',
-  ghost: 'bg-transparent text-text hover:bg-surface',
+  primary: 'border-transparent bg-accent text-accent-contrast hover:shadow-halo',
+  secondary: 'border-border bg-surface text-text hover:border-accent',
+  ghost: 'border-transparent bg-transparent text-text hover:bg-surface',
 };
 
 /** Rendu en <a> si `href`, sinon <button>. Un lien desactive n'est ni focusable ni activable. */

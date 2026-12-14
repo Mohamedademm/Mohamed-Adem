@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
-import Starfield, { computeStarCount, MAX_STARS, RESIZE_DEBOUNCE_MS, shouldRegenerate } from './Starfield.jsx';
+import Starfield, { computeStarCount, MAX_DPR, MAX_STARS, RESIZE_DEBOUNCE_MS, shouldRegenerate } from './Starfield.jsx';
 
 function mockMatchMedia(reduced) {
   window.matchMedia = vi.fn().mockImplementation((q) => ({
@@ -77,6 +77,60 @@ describe('Starfield', () => {
     expect(computeStarCount(1000, 1000)).toBeGreaterThan(computeStarCount(300, 300));
     expect(computeStarCount(10000, 10000)).toBe(MAX_STARS);
     expect(computeStarCount(0, 500)).toBe(0);
+  });
+
+  describe('cadence et DPR', () => {
+    const setSize = (w, h) => {
+      window.innerWidth = w;
+      window.innerHeight = h;
+    };
+    afterEach(() => {
+      Object.defineProperty(window, 'devicePixelRatio', { value: 1, configurable: true });
+    });
+
+    it('limite la cadence a 30 images/s', () => {
+      mockMatchMedia(false);
+      let clears = 0;
+      const ctx = new Proxy({}, { get: (_, k) => (k === 'clearRect' ? () => { clears += 1; } : () => {}), set: () => true });
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx);
+      render(<Starfield />);
+      const tick = raf.mock.calls.at(-1)[0];
+      clears = 0;
+      raf.mockClear();
+      for (let i = 0; i < 10; i += 1) tick(1000 + i * 10); // 10 frames en 100 ms
+      expect(clears).toBeLessThanOrEqual(3);
+      expect(raf).toHaveBeenCalledTimes(10); // la boucle continue d'etre planifiee
+    });
+
+    it('garde 30 images/s sur un ecran 60 Hz', () => {
+      mockMatchMedia(false);
+      let clears = 0;
+      const ctx = new Proxy({}, { get: (_, k) => (k === 'clearRect' ? () => { clears += 1; } : () => {}), set: () => true });
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx);
+      render(<Starfield />);
+      const tick = raf.mock.calls.at(-1)[0];
+      clears = 0;
+      for (let i = 0; i < 60; i += 1) tick(1000 + i * (1000 / 60));
+      expect(clears).toBeGreaterThanOrEqual(28);
+      expect(clears).toBeLessThanOrEqual(31);
+    });
+
+    it('plafonne le DPR', () => {
+      mockMatchMedia(true);
+      setSize(1024, 800);
+      Object.defineProperty(window, 'devicePixelRatio', { value: 3, configurable: true });
+      const { container } = render(<Starfield />);
+      expect(MAX_DPR).toBeLessThanOrEqual(1.5);
+      expect(container.querySelector('canvas').width).toBe(Math.round(1024 * MAX_DPR));
+    });
+
+    it('utilise un DPR de 1 sur mobile', () => {
+      mockMatchMedia(true);
+      setSize(390, 800);
+      Object.defineProperty(window, 'devicePixelRatio', { value: 3, configurable: true });
+      const { container } = render(<Starfield />);
+      expect(container.querySelector('canvas').width).toBe(390);
+    });
   });
 
   describe('resize and theme', () => {

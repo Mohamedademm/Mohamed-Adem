@@ -105,6 +105,17 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
       }
     }
 
+    // Favicon declare (<link rel="icon">) et fichier present dans dist.
+    const icon = links.find((a) => /(^|\s)icon(\s|$)/.test(a.rel ?? ''));
+    if (!icon?.href) bad('favicon absent', f, 'link rel=icon non declare');
+    else if (!/^(https?:)?\/\//.test(icon.href) && !fileFor(dist, icon.href.split(/[?#]/)[0])) bad('favicon absent', f, `fichier manquant : ${icon.href}`);
+
+    // theme-init.js charge en script externe (pas d'inline : CSP) et present dans dist.
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => attrsOf(m[1]));
+    if (!scripts.some((a) => a.src === '/theme-init.js' && a.type !== 'module')) bad('theme-init absent', f, 'script externe /theme-init.js manquant');
+    const inline = scripts.filter((a) => a.src === undefined && a.type !== 'application/ld+json');
+    if (inline.length) bad('script inline', f, `${inline.length} script(s) sans src`);
+
     // JSON-LD parsable.
     for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       try { JSON.parse(m[1]); } catch { bad('JSON-LD non parsable', f); }
@@ -122,6 +133,8 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
     if (!ogImage) bad('og:image absente', f);
     else if (ogImage.startsWith(`${root}/`) && !fileFor(dist, ogImage.slice(root.length))) bad('og:image absente', f, `fichier manquant : ${ogImage}`);
   }
+
+  if (!existsSync(join(dist, 'theme-init.js'))) bad('theme-init absent', 'theme-init.js', 'fichier absent de dist');
 
   // robots.txt et sitemap.xml.
   const robotsFile = join(dist, 'robots.txt');

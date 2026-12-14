@@ -2,7 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from './useReducedMotion.js';
 
 export const MAX_STARS = 220;
-export const MAX_DPR = 2;
+export const MAX_DPR = 1.5;
+export const MOBILE_MAX_WIDTH = 768; // en dessous : DPR 1
+export const FRAME_MS = 1000 / 30; // plafond 30 images/s
+const FRAME_TOLERANCE_MS = 2; // ne saute pas une image sur ecran 60 Hz (2 x 16,7 ms)
 const AREA_PER_STAR = 6000; // css px^2 per star
 export const RESIZE_DEBOUNCE_MS = 150;
 
@@ -59,8 +62,8 @@ export default function Starfield({ className = '' }) {
 
     const resize = () => {
       const prevW = w;
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
       w = canvas.clientWidth || window.innerWidth;
+      const dpr = Math.min(window.devicePixelRatio || 1, w < MOBILE_MAX_WIDTH ? 1 : MAX_DPR);
       h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -96,6 +99,10 @@ export default function Starfield({ className = '' }) {
     }
 
     const tick = (t) => {
+      if (last && t - last < FRAME_MS - FRAME_TOLERANCE_MS) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min((t - last) / 1000, 0.1) : 0;
       last = t;
       for (const s of stars) {

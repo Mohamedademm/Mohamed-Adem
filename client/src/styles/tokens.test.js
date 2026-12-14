@@ -99,4 +99,37 @@ describe('tokens', () => {
     const offenders = files.filter((f) => /#[0-9a-fA-F]{3,8}\b/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
+
+  // T8.8 : base CSS (contraste fort, forced-colors, ergonomie)
+  describe('base.css T8.8', () => {
+    const t88 = () => {
+      const base = readFileSync(join(here, 'base.css'), 'utf8');
+      const m = base.match(/\/\* T8\.8 debut[^*]*\*\/([\s\S]*?)\/\* T8\.8 fin \*\//);
+      expect(m, 'section T8.8 delimitee').not.toBeNull();
+      return m[1];
+    };
+    it('contient les regles forced-colors', () => {
+      const s = t88();
+      expect(s).toMatch(/@media \(forced-colors: active\)/);
+      expect(s).toMatch(/forced-color-adjust|ButtonText|CanvasText|Highlight/);
+    });
+    it('contient touch-action manipulation, tabular-nums et prefers-contrast au bon selecteur', () => {
+      const s = t88();
+      expect(s).toMatch(/touch-action:\s*manipulation/);
+      expect(s).toMatch(/tabular-nums/);
+      // En-tete non fixe : aucun decalage d'ancre (ancien doublon scroll-padding + scroll-margin = 10 rem).
+      expect(s).not.toMatch(/scroll-(margin|padding)-top/);
+      expect(s).not.toMatch(/overscroll-behavior/);
+      // Specificite >= celle de :root[data-theme='dark'|'light'] de tokens.css, sinon la regle est morte.
+      expect(s).toMatch(/prefers-contrast: more\)[^{]*\{\s*:root\[data-theme\]/);
+      expect(s).toMatch(/@media \(prefers-contrast: more\)/);
+    });
+    it('Button a une bordure transparente (visible en forced-colors) pour chaque variante', async () => {
+      const src = readFileSync(join(here, '../components/ui/Button.jsx'), 'utf8');
+      expect(src).toMatch(/inline-flex[^']*\bborder\b/);
+      expect(src).toMatch(/primary:[^\n]*border-transparent/);
+      expect(src).toMatch(/ghost:[^\n]*border-transparent/);
+      expect(src).toMatch(/secondary:[^\n]*border-border/);
+    });
+  });
 });

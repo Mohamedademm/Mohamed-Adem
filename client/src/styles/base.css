@@ -83,3 +83,49 @@
     visibility: hidden;
   }
 }
+
+/* T8.8 debut : contraste fort, forced-colors, ergonomie (section propre a T8.8, hors zone reveal de T8.3) */
+
+a,
+button,
+[role='button'],
+input,
+select,
+textarea,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+table,
+time,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme] {
+    --color-border: var(--color-text);
+  }
+}
+
+@media (forced-colors: active) {
+  /* Le contour de focus et la bordure transparente des boutons passent en couleurs systeme. */
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  a[class*='min-h-touch'],
+  button {
+    border-color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  a[aria-disabled='true'],
+  button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+/* T8.8 fin */

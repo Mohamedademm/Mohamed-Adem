@@ -32,6 +32,8 @@ const pageHtml = (p, { noindex }) => {
 <meta name="robots" content="${robots}">
 <meta property="og:image" content="${BASE}/og/default.jpg">
 ${seo.join('\n')}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/theme-init.js"></script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Person"}]</script>
 <script type="module" src="/assets/app.js"></script>
 </head>
@@ -49,6 +51,8 @@ function fixture(mode) {
   for (const p of pages) put(p.file, pageHtml(p, { noindex }));
   put('assets/app.js', 'console.log("Texte provisoire localhost data-site-url-pending")');
   put('og/default.jpg', 'jpg');
+  put('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  put('theme-init.js', 'document.documentElement.dataset.theme="dark";');
   const locs = noindex ? [] : pages.filter((p) => p.kind === 'page').map((p) => `${BASE}${p.url}`);
   put('sitemap.xml', `<?xml version="1.0"?><urlset>${locs.map((l) => `<url><loc>${l}</loc></url>`).join('')}</urlset>`);
   put('robots.txt', `User-agent: *\n${noindex ? 'Disallow: /' : 'Allow: /\nDisallow: /admin'}\n\nSitemap: ${BASE}/sitemap.xml\n`);
@@ -134,6 +138,25 @@ describe('verify-dist : une regle, un fixture casse', () => {
     expect(broken('noindex', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /', 'Allow: /')))).toContain('mode noindex incomplet');
     expect(broken('noindex', (f) => f.edit('sitemap.xml', (s) => s.replace('</urlset>', `<url><loc>${BASE}/fr/</loc></url></urlset>`)))).toContain('mode noindex incomplet');
     expect(broken('noindex', (f) => f.edit('fr/about/index.html', (s) => s.replace('</head>', `<link rel="canonical" href="${BASE}/fr/about/"></head>`)))).toContain('mode noindex incomplet');
+  });
+});
+
+describe('verify-dist : favicon et theme-init (T8.9)', () => {
+  it('verify-dist: rejette favicon non declare', () => {
+    expect(broken('indexable', (f) => f.edit('fr/about/index.html', (s) => s.replace(/<link rel="icon"[^>]*>/, '')))).toContain('favicon absent');
+  });
+  it('verify-dist: rejette favicon declare sans fichier dans dist', () => {
+    expect(broken('indexable', (f) => rmSync(f.file('favicon.svg')))).toContain('favicon absent');
+  });
+  it('verify-dist: rejette theme-init.js absent du dist', () => {
+    expect(broken('indexable', (f) => rmSync(f.file('theme-init.js')))).toContain('theme-init absent');
+  });
+  it('verify-dist: rejette page sans script externe theme-init.js', () => {
+    expect(broken('indexable', (f) => f.edit('en/contact/index.html', (s) => s.replace('<script src="/theme-init.js"></script>', '')))).toContain('theme-init absent');
+  });
+  it('verify-dist: rejette script inline (hors JSON-LD)', () => {
+    expect(broken('indexable', (f) => f.edit('fr/about/index.html', (s) => s.replace('</head>', '<script>window.x=1</script></head>')))).toContain('script inline');
+    expect(broken('noindex', (f) => f.edit('fr/index.html', (s) => s.replace('</head>', '<script type="module">import 1</script></head>')))).toContain('script inline');
   });
 });
 

@@ -60,7 +60,7 @@ export default function ProjectDetail() {
       ) : (
         <Seo route="projects" path="/projects" noindex />
       )}
-      <h1 className="mb-4 font-display text-4xl font-bold">{project ? project.title[lang] : t('detail.loading')}</h1>
+      <h1 className="mb-4 break-words font-display text-4xl font-bold">{project ? project.title[lang] : t('detail.loading')}</h1>
 
       {project ? (
         <>
