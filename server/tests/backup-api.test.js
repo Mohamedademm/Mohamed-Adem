@@ -1,19 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { createBackupRouter } from '../src/routes/backup.js';
 import { createMemoryRepositories } from '../src/repositories/memory.js';
 import { siteSeed } from '../src/seed/site.seed.js';
 import { hasForbiddenKey } from '../src/schemas/backup.js';
+import { sectionSchemas } from '../src/schemas/site.js';
 import { env, CSRF, cookie, validProject, seedMessage } from './admin-helpers.js';
 
 const silent = () => {};
-const mk = async ({ projects = 2 } = {}) => {
+const mk = async ({ projects = 2, audit = silent } = {}) => {
   const repos = createMemoryRepositories();
   for (let i = 0; i < projects; i += 1) await repos.projects.create(validProject(`p-${i}`, { order: i }));
   const app = createApp({
     env,
-    register: (a) => a.use('/api/admin', createBackupRouter({ env, repos, audit: silent })),
+    register: (a) => a.use('/api/admin', createBackupRouter({ env, repos, audit })),
   });
   return { app, repos };
 };
@@ -94,7 +95,7 @@ describe('export / import global', () => {
     const { app, repos } = await mk();
     const dump = (await exp(app)).body;
     dump.projects = [];
-    const res = await imp(app, dump, { q: 'dryRun=0' });
+    const res = await imp(app, dump, { q: 'dryRun=0&allowEmptyProjects=1' });
     expect(res.status).toBe(428);
     expect(res.body.error.code).toBe('CONFIRMATION_REQUIRED');
     expect(await repos.projects.count()).toBe(2);
@@ -105,9 +106,9 @@ describe('export / import global', () => {
     const dump = (await exp(app)).body;
     const other = structuredClone(dump);
     other.projects = [];
-    const { token } = (await imp(app, other)).body;
+    const { token } = (await imp(app, other, { q: 'dryRun=1&allowEmptyProjects=1' })).body;
     expect((await imp(app, dump, { q: 'dryRun=0', token })).status).toBe(403);
-    expect((await imp(app, other, { q: 'dryRun=0', token: 'x.y' })).status).toBe(403);
+    expect((await imp(app, other, { q: 'dryRun=0&allowEmptyProjects=1', token: 'x.y' })).status).toBe(403);
     expect(await repos.projects.count()).toBe(2);
   });
 
@@ -249,6 +250,123 @@ describe('export / import global', () => {
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ pad: 'a'.repeat(120 * 1024) }));
     expect(r.status).toBe(413);
+  });
+});
+
+describe('import coherent et liste vide', () => {
+  it("echec de replaceAll n'ecrit pas le site", async () => {
+    const { app, repos } = await mk();
+    const dump = (await exp(app)).body;
+    dump.site.footer.text.fr = 'Pied modifie';
+    dump.projects[0].role = 'Autre role';
+    const { token } = (await imp(app, dump)).body;
+    repos.projects.replaceAll = async () => {
+      throw new Error('boom');
+    };
+    const res = await imp(app, dump, { q: 'dryRun=0', token });
+    expect(res.status).toBe(500);
+    expect(await repos.site.get()).toBeNull();
+    expect((await repos.projects.getBySlug('p-0')).role).toBe('Developer');
+  });
+
+  it("echec de l'ecriture du site restaure les projets", async () => {
+    const audit = vi.fn();
+    const { app, repos } = await mk({ audit });
+    const before = (await exp(app)).body.projects;
+    const dump = (await exp(app)).body;
+    dump.site.footer.text.fr = 'Pied modifie';
+    dump.projects = [validProject('seul', { order: 1 })];
+    const { token } = (await imp(app, dump)).body;
+    const slugs = async () => (await repos.projects.list({ includeDrafts: true })).map((p) => p.slug).sort();
+    let seenAtSiteWrite;
+    repos.site.save = async () => {
+      seenAtSiteWrite = await slugs(); // les projets sont deja remplaces : il y a bien quelque chose a restaurer
+      throw new Error('boom');
+    };
+    expect((await imp(app, dump, { q: 'dryRun=0', token })).status).toBe(500);
+    expect(seenAtSiteWrite).toEqual(['seul']);
+    expect(await slugs()).toEqual(['p-0', 'p-1']);
+    expect((await exp(app)).body.projects).toEqual(before);
+    expect(audit).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'backup.import.rollback-failed' }));
+  });
+
+  it('ecriture partielle des projets : la liste d origine est restauree', async () => {
+    const { app, repos } = await mk();
+    const before = (await exp(app)).body.projects;
+    const dump = (await exp(app)).body;
+    dump.projects = [validProject('seul', { order: 1 })];
+    const { token } = (await imp(app, dump)).body;
+    const replaceAll = repos.projects.replaceAll;
+    let calls = 0;
+    repos.projects.replaceAll = async (list) => {
+      calls += 1;
+      await replaceAll(list);
+      if (calls === 1) throw new Error('boom a mi-parcours');
+    };
+    expect((await imp(app, dump, { q: 'dryRun=0', token })).status).toBe(500);
+    expect((await exp(app)).body.projects).toEqual(before);
+  });
+
+  it('restauration des projets en echec : audit et log sans donnees sensibles', async () => {
+    const audit = vi.fn();
+    const { app, repos } = await mk({ audit });
+    const dump = (await exp(app)).body;
+    dump.site.footer.text.fr = 'Pied modifie';
+    dump.projects = [validProject('seul', { order: 1 })];
+    const { token } = (await imp(app, dump)).body;
+    const replaceAll = repos.projects.replaceAll;
+    let calls = 0;
+    repos.projects.replaceAll = async (list) => {
+      calls += 1;
+      if (calls === 1) return replaceAll(list);
+      throw new TypeError('mongodb://user:s3cret@host/db');
+    };
+    repos.site.save = async () => {
+      throw new Error('boom');
+    };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await imp(app, dump, { q: 'dryRun=0', token });
+      expect(res.status).toBe(500);
+      expect(calls).toBe(2);
+      expect(audit).toHaveBeenCalledWith({ action: 'backup.import.rollback-failed', error: 'TypeError' });
+      expect(log).toHaveBeenCalledWith('[backup] import rollback failed: TypeError');
+      expect(JSON.stringify([log.mock.calls.map((c) => c.map(String)), audit.mock.calls, res.body])).not.toContain('s3cret');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('import sans projets refuse sans drapeau', async () => {
+    const { app, repos } = await mk();
+    const dump = (await exp(app)).body;
+    dump.projects = [];
+    const dry = await imp(app, dump);
+    expect(dry.status).toBe(400);
+    expect(dry.body.error.code).toBe('EMPTY_PROJECTS');
+    expect(await repos.projects.count()).toBe(2);
+  });
+
+  it('import sans projets accepte avec drapeau lie au jeton', async () => {
+    const { app, repos } = await mk();
+    const dump = (await exp(app)).body;
+    dump.projects = [];
+    const { token } = (await imp(app, dump, { q: 'dryRun=1&allowEmptyProjects=1' })).body;
+    expect((await imp(app, dump, { q: 'dryRun=0', token })).status).toBe(403);
+    const ok = await imp(app, dump, { q: 'dryRun=0&allowEmptyProjects=1', token });
+    expect(ok.status).toBe(200);
+    expect(await repos.projects.count()).toBe(0);
+  });
+});
+
+describe("e-mail du contenu (injection d'en-tete mailto)", () => {
+  const c = (value) =>
+    sectionSchemas.contact.safeParse({ email: { value, visible: true }, phone: { value: '', visible: false }, city: '' });
+  it('refuse ?, &, espaces et retours ligne', () => {
+    for (const v of ['a@b.co?cc=x', 'a@b.co&bcc=x', 'a@b.co?subject=hi', 'a b@c.co', 'a@b.co\nBcc: x@y.zz', 'a@b.co\r\nx', 'a@b .co']) {
+      expect(c(v).success, v).toBe(false);
+    }
+    expect(c('jean.dupont@example.test').success).toBe(true);
   });
 });
 

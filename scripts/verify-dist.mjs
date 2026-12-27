@@ -34,6 +34,36 @@ function fileFor(dist, pathname) {
   return existsSync(idx) ? idx : null;
 }
 
+// Donnees personnelles et liens de suivi : par defaut tout e-mail, mailto:, numero et tel: est refuse (aucune valeur "visible" n'est publiee dans le HTML prerendu).
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?!(?:png|jpe?g|webp|avif|svg|gif|woff2?|css|js)\b)[A-Za-z]{2,}/;
+const PHONE_RE = /(?:\btel:|\+\d[\d .()-]{7,}\d|(?<![\d.])0\d(?:[ .-]?\d{2}){4}(?![\d]))/i;
+function scanPrivacy(txt, file, isJs, bad) {
+  if (txt.includes('S0umyajit')) bad('S0umyajit', file);
+  // Le JS contient legitimement "tel:", "mailto:", "utm_" (composants, nettoyeur d'URL) et des nombres : seuls le HTML et les fichiers de donnees sont fouilles.
+  if (!isJs) {
+    if (EMAIL_RE.test(txt) || /\bmailto:/i.test(txt)) bad('e-mail', file);
+    if (PHONE_RE.test(txt)) bad('telephone', file);
+    if (txt.includes('igsh=')) bad('igsh=', file);
+    if (/utm_/i.test(txt)) bad('utm_', file);
+  }
+}
+
+/** JSON-LD : un noeud Person n'a ni e-mail ni telephone ; sameAs = https sans identifiants ni suivi. */
+function checkPersonLd(node, file, bad) {
+  if (Array.isArray(node)) return node.forEach((n) => checkPersonLd(n, file, bad));
+  if (!node || typeof node !== 'object') return;
+  const types = [].concat(node['@type'] ?? []);
+  if (types.includes('Person')) {
+    if (['email', 'telephone', 'phone', 'faxNumber'].some((k) => k in node)) bad('JSON-LD Person avec donnee personnelle', file);
+    for (const u of [].concat(node.sameAs ?? [])) {
+      let url = null;
+      try { url = new globalThis.URL(String(u)); } catch { /* invalide */ }
+      if (!url || url.protocol !== 'https:' || url.username || url.password) bad('sameAs non sur', file, String(u));
+    }
+  }
+  for (const v of Object.values(node)) if (v && typeof v === 'object') checkPersonLd(v, file, bad);
+}
+
 /** Retourne la liste des violations { rule, file, detail } ; vide = dist valide. */
 export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
   const errs = [];
@@ -44,7 +74,10 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
 
   // Regles sur tous les fichiers.
   for (const f of walk(dist)) {
-    if (read(f).includes(HOSTS_FORBIDDEN)) bad('example.invalid', rel(f));
+    const txt = read(f);
+    if (txt.includes(HOSTS_FORBIDDEN)) bad('example.invalid', rel(f));
+    if (/\.(html|js|css|xml|txt|json|svg|webmanifest|map)$/i.test(f)) scanPrivacy(txt, rel(f), /\.(js|map)$/i.test(f), bad);
+    if (/^(admin|api)(\/|$)/.test(rel(f))) bad(rel(f).startsWith('admin') ? '/admin indexable' : '/api indexable', rel(f), 'page prerendue interdite dans dist');
   }
 
   const htmlByUrl = new Map();
@@ -125,7 +158,7 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
 
     // JSON-LD parsable.
     for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
-      try { JSON.parse(m[1]); } catch { bad('JSON-LD non parsable', f); }
+      try { checkPersonLd(JSON.parse(m[1]), f, bad); } catch { bad('JSON-LD non parsable', f); }
     }
 
     // Liens internes (a, link, script) : le fichier cible doit exister dans dist ; /admin est servi par l'application, pas par dist.
@@ -152,13 +185,15 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
   const locs = sitemap ? [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]) : [];
   const blocksAll = /^Disallow:\s*\/\s*$/m.test(robotsTxt);
 
+  if (!/^Disallow: \/api\/\r?$/m.test(robotsTxt)) bad('/api indexable', 'robots.txt', 'Disallow: /api/ absent');
+  // Sans barre finale : "Disallow: /admin/" seul laisserait "/admin" explorable.
+  if (!/^Disallow: \/admin\r?$/m.test(robotsTxt)) bad('/admin indexable', 'robots.txt', 'Disallow: /admin absent');
   if (noindex) {
     if (!blocksAll) bad('mode noindex incomplet', 'robots.txt', 'Disallow: / absent');
     if (locs.length) bad('mode noindex incomplet', 'sitemap.xml', 'sitemap non vide');
   } else {
     if (sitemap === null) bad('loc du sitemap sans fichier', 'sitemap.xml', 'sitemap absent');
     if (blocksAll) bad('/admin indexable', 'robots.txt', 'Disallow: / bloque tout le site');
-    if (!/^Disallow:\s*\/admin\s*$/m.test(robotsTxt)) bad('/admin indexable', 'robots.txt', 'Disallow: /admin absent');
   }
   if (!noindex && sitemap !== null) {
     const have = new Set(locs);
@@ -167,7 +202,8 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
   for (const loc of locs) {
     if (!loc.startsWith(`${root}/`)) { bad('loc du sitemap sans fichier', 'sitemap.xml', loc); continue; }
     const path = loc.slice(root.length);
-    if (/^\/admin(\/|$)/.test(path)) bad('/admin indexable', 'sitemap.xml', loc);
+    if (/^\/api(\/|$)/.test(path)) bad('/api indexable', 'sitemap.xml', loc);
+    else if (/^\/admin(\/|$)/.test(path)) bad('/admin indexable', 'sitemap.xml', loc);
     else if (!fileFor(dist, path)) bad('loc du sitemap sans fichier', 'sitemap.xml', loc);
   }
   return errs;

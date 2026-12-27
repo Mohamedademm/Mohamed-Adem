@@ -1,19 +1,17 @@
 import { selectSkills } from '../../content/site.js';
 import { useT } from '../../i18n/useT.js';
 import Section from '../ui/Section.jsx';
-import { FALLBACK_SKILLS } from './skills.js';
 
 const monogram = (label) => label.replace(/[^A-Za-z0-9+#]/g, '').slice(0, 2).toUpperCase();
 
 /**
  * Grille de pastilles bordees violet (ancien "Professional Skillset" / "Tools I use").
  * group = 'skill' | 'tool'. Libelle toujours visible (l'ancien site n'avait que des icones, sans nom accessible).
- * Liste vide dans la base : repli sur FALLBACK_SKILLS (a confirmer par Mohamed).
+ * Liste vide dans la base : section masquee (decision A6), aucune competence inventee.
  */
 export default function SkillGrid({ site, group }) {
   const t = useT('aboutV2');
-  let items = selectSkills(site, group);
-  if ((site?.skills ?? []).length === 0) items = selectSkills({ skills: FALLBACK_SKILLS }, group);
+  const items = selectSkills(site, group);
   if (items.length === 0) return null;
   const name = group === 'tool' ? 'tools' : 'skillset';
   return (

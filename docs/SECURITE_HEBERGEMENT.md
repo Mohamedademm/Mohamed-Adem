@@ -18,3 +18,8 @@ Configurer l'hebergeur avec `npm run build:prod` et la variable `VITE_SITE_URL` 
 ## Residuel (decision produit)
 - Messages de contact : pas de plafond global ni de purge/TTL (RGPD) ; a decider (duree de conservation, ex. index TTL MongoDB).
 - Montee vitest 3 -> 5 (3 alertes `npm audit` dans la chaine de test uniquement).
+
+## Etat dans `vercel.json` (T9.12, sans A1)
+- CSP livree en `Content-Security-Policy-Report-Only` (observer avant d'imposer). Mesure du build : 0 `<style>`, 0 script inline (hors JSON-LD, non execute), 1 attribut `style="pointer-events:none"` dans le prerendu -> seul `style-src-attr 'unsafe-inline'` est tolere ; tout le reste sans `unsafe-inline`. `object-src 'self' blob:` pour la visionneuse PDF (`<object>`). `img-src 'self' data:` : l'ancienne proposition `https:` est retiree, a rouvrir si une image distante est ajoutee.
+- Ajoutes : `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `/admin*` en `X-Robots-Tag: noindex, nofollow` + `Cache-Control: no-store`.
+- Non fait : HSTS (a poser une fois le domaine https fixe), passage de la CSP en mode bloquant, `frame-ancestors` est ignore en Report-Only (X-Frame-Options DENY couvre).

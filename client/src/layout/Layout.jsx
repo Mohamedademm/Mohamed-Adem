@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Starfield from '../components/fx/Starfield.jsx';
 import Nav from '../components/ui/Nav.jsx';
+import RouteErrorBoundary from '../components/ui/RouteErrorBoundary.jsx';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import LanguageToggle from '../i18n/LanguageToggle.jsx';
 import { splitLangPath } from '../i18n/paths.js';
@@ -89,7 +90,10 @@ export default function Layout() {
           />
         </header>
         <main id="contenu" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
-          <Outlet />
+          {/* Une page en erreur n'efface pas la navigation ni le pied de page. */}
+          <RouteErrorBoundary lang={splitLangPath(pathname).lang} resetKey={pathname}>
+            <Outlet />
+          </RouteErrorBoundary>
         </main>
         <Footer />
       </div>

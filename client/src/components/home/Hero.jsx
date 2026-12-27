@@ -1,13 +1,13 @@
 import { ArrowRight, Mail } from 'lucide-react';
 import { useSite } from '../../content/SiteContext.jsx';
-import { pick } from '../../content/site.js';
+import { pick, selectSkills } from '../../content/site.js';
 import { useI18n } from '../../i18n/I18nContext.jsx';
 import { useT } from '../../i18n/useT.js';
 import Tag from '../ui/Tag.jsx';
 import NavButton from './NavButton.jsx';
 import TypedText from './TypedText.jsx';
 
-export const HERO_STACK = ['MongoDB', 'Express', 'React', 'Next.js', 'Node.js'];
+const HERO_STACK_MAX = 6;
 
 /** Hero typographique : nom en tres grand corps, degrade (jetons) sur le prenom, repli sans degrade en contraste force. */
 export default function Hero() {
@@ -21,6 +21,7 @@ export default function Hero() {
   const typed = (site?.home?.typed ?? []).map((v) => pick(v, lang)).filter(Boolean);
   const intro = (site?.home?.intro ?? []).map((v) => pick(v, lang)).filter(Boolean);
   const greeting = pick(site?.home?.greeting, lang);
+  const stack = selectSkills(site, 'skill').filter((s) => typeof s.label === 'string' && s.label).slice(0, HERO_STACK_MAX);
   return (
     <section aria-labelledby="hero-title" className="mx-auto w-full max-w-6xl px-4 pb-12 pt-16 sm:px-6 sm:pt-24">
       <p data-reveal className="m-0 mb-4 font-mono text-sm uppercase tracking-widest text-accent">
@@ -55,13 +56,15 @@ export default function Hero() {
           {t('cta.contact')}
         </NavButton>
       </div>
-      <ul data-reveal aria-label={t('stack.label')} className="m-0 mt-10 flex list-none flex-wrap gap-2 p-0">
-        {HERO_STACK.map((name) => (
-          <li key={name}>
-            <Tag tone="accent">{name}</Tag>
-          </li>
-        ))}
-      </ul>
+      {stack.length > 0 ? (
+        <ul data-reveal aria-label={t('stack.label')} className="m-0 mt-10 flex list-none flex-wrap gap-2 p-0">
+          {stack.map((s) => (
+            <li key={s.id ?? s.label}>
+              <Tag tone="accent">{s.label}</Tag>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

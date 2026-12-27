@@ -27,17 +27,22 @@ export function Experience({ items }) {
 
 /** Langues parlees : rendues seulement si remplies. */
 export function Languages({ items }) {
+  const { lang } = useI18n();
   const t = useT('aboutV2');
   if (!items || items.length === 0) return null;
   return (
     <Section data-section="languages" id="about-languages" title={t('languages.title')}>
       <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
-        {items.map((l, i) => (
-          <li key={`${l.name}-${i}`} data-reveal>
-            <span className="font-bold">{l.name}</span>
-            {l.level ? <span className="text-muted"> : {l.level}</span> : null}
-          </li>
-        ))}
+        {items.map((l, i) => {
+          const name = pick(l.name, lang);
+          const level = pick(l.level, lang);
+          return (
+            <li key={`${name}-${i}`} data-reveal>
+              <span className="font-bold">{name}</span>
+              {level ? <span className="text-muted"> : {level}</span> : null}
+            </li>
+          );
+        })}
       </ul>
     </Section>
   );

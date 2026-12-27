@@ -7,7 +7,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
@@ -15,6 +15,13 @@ import Starfield from './components/fx/Starfield.jsx';
 import ThemeToggle from './components/ui/ThemeToggle.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// Asynchrone : un processus lance en synchrone bloque le worker Vitest ("Timeout calling onTaskUpdate" sous charge).
+const runNode = (args, options = {}) =>
+  new Promise((resolve) => {
+    execFile(process.execPath, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options }, (error, stdout, stderr) =>
+      resolve({ status: error ? (error.code ?? 1) : 0, stdout, stderr }),
+    );
+  });
 let root;
 let errors;
 let spy;
@@ -41,10 +48,10 @@ const URLS = ['/fr/', '/en/projects/', '/fr/projects/smart-hand-iot/', '/fr/abou
 let server;
 let tmp;
 let serverHtml;
-beforeAll(() => {
+beforeAll(async () => {
   tmp = mkdtempSync(join(tmpdir(), 'hydrate-ssr-'));
   const lib = (f) => join(process.cwd(), '..', 'scripts', f); // vitest tourne depuis client/
-  server = spawnSync(process.execPath, [lib('lib/ssr-child.mjs'), pathToFileURL(lib('prerender.mjs')).href, JSON.stringify(URLS), tmp], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  server = await runNode([lib('lib/ssr-child.mjs'), pathToFileURL(lib('prerender.mjs')).href, JSON.stringify(URLS), tmp]);
   if (server.status !== 0) throw new Error(server.stderr);
   serverHtml = JSON.parse(server.stdout);
 }, 120000);

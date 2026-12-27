@@ -6,7 +6,7 @@ import { SiteProvider } from '../content/SiteContext.jsx';
 import { I18nProvider } from '../i18n/I18nContext.jsx';
 import { CATALOG } from '../i18n/catalog.js';
 import snapshot from '../content/site.snapshot.json';
-import { FALLBACK_SKILLS } from '../components/about/skills.js';
+import { siteContentSchema } from '../../../server/src/schemas/site.js';
 import About from './About.jsx';
 
 beforeEach(() => {
@@ -29,7 +29,7 @@ const FULL = {
   ],
   education: [{ school: { fr: 'ISET Sousse', en: 'ISET Sousse' }, degree: { fr: 'Licence', en: 'Bachelor' }, field: { fr: 'Informatique', en: 'Computing' }, start: '2023', end: null, note: '' }],
   experience: [{ org: 'Atelier', role: { fr: 'Stagiaire', en: 'Intern' }, start: '2025', end: '2026', summary: { fr: 'Resume', en: 'Summary' }, order: 0 }],
-  languages: [{ name: 'Arabe', level: 'Natif' }],
+  languages: [{ name: { fr: 'Arabe', en: 'Arabic' }, level: { fr: 'Natif', en: 'Native' } }],
 };
 
 function renderAbout(site = FULL, path = '/fr/about/') {
@@ -95,10 +95,11 @@ describe('About (T9.7)', () => {
     }
   });
 
-  it('competences absentes de la base : repli sur la liste des depots, jamais une grille vide', () => {
-    renderAbout({ ...FULL, skills: [] });
-    FALLBACK_SKILLS.filter((s) => s.group === 'skill').forEach((s) => expect(screen.getByText(s.label)).toBeInTheDocument());
-    expect(FALLBACK_SKILLS.length).toBeGreaterThan(0);
+  it('competences absentes de la base : sections skillset/tools masquees, aucune liste de repli', () => {
+    const { container } = renderAbout({ ...FULL, skills: [] });
+    expect(sections(container)).toContain('know');
+    expect(sections(container)).not.toContain('skillset');
+    expect(sections(container)).not.toContain('tools');
   });
 
   it('section vide non rendue : pas de texte "sera complete", pas de titre orphelin', () => {
@@ -134,6 +135,33 @@ describe('About (T9.7)', () => {
   it('aucune annee/telephone/e-mail inventes : le snapshot par defaut ne rend ni @ ni "diplome cette annee"', () => {
     const { container } = renderAbout(snapshot);
     expect(container.textContent).not.toMatch(/@|cette année|this year/i);
+  });
+
+  it('aller-retour : payload valide du schema serveur -> rendu About sans crash, langues localisees', () => {
+    const payload = siteContentSchema.parse({
+      profile: { name: 'Mohamed', headline: { fr: 'Dev', en: 'Dev' }, location: 'Sousse', photoKey: '' },
+      home: { greeting: { fr: 'Salut', en: 'Hi' }, intro: [{ fr: 'a', en: 'a' }], typed: [{ fr: 'b', en: 'b' }] },
+      about: { title: { fr: 'T', en: 'T' }, bio: [{ fr: 'Bio fr', en: 'Bio en' }], study: { fr: 'Etudes', en: 'Studies' }, hobbies: [{ fr: 'Foot', en: 'Football' }], quote: { fr: 'Q', en: 'Qe' }, portraitKey: '' },
+      skills: [{ id: 'git', label: 'Git', group: 'tool', iconKey: 'git', order: 0 }],
+      education: [{ school: 'ISET', degree: { fr: 'Licence', en: 'Bachelor' }, field: { fr: 'Info', en: 'CS' }, start: '2023', end: null, note: { fr: 'n', en: 'n' } }],
+      experience: [{ org: 'Atelier', role: { fr: 'Stagiaire', en: 'Intern' }, start: '2025', end: null, summary: { fr: 's', en: 's' }, order: 0 }],
+      languages: [
+        { name: { fr: 'Anglais', en: 'English' }, level: { fr: 'Courant', en: 'Fluent' } },
+        { name: { fr: 'Arabe', en: 'Arabic' }, level: { fr: 'Natif', en: 'Native' } },
+      ],
+      social: [],
+      contact: { email: { value: '', visible: false }, phone: { value: '', visible: false }, city: '' },
+      footer: { text: { fr: 'f', en: 'f' } },
+      toConfirm: [],
+    });
+    const fr = renderAbout({ ...snapshot, ...payload });
+    expect(screen.getByText('Anglais')).toBeInTheDocument();
+    expect(screen.getByText(/Courant/)).toBeInTheDocument();
+    expect(fr.container.textContent).not.toMatch(/\[object Object\]/);
+    fr.unmount();
+    renderAbout({ ...snapshot, ...payload }, '/en/about/');
+    expect(screen.getByText('English')).toBeInTheDocument();
+    expect(screen.getByText(/Fluent/)).toBeInTheDocument();
   });
 
   it('les deux langues ont les memes cles aboutV2', () => {

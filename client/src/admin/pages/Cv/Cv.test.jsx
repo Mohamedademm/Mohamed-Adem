@@ -97,6 +97,41 @@ describe('Admin CV', () => {
     expect(calls.find((c) => c.method === 'POST').init.headers['x-requested-with']).toBe('portfolio');
   });
 
+  it('changer de version selectionnee remet la confirmation de publication a zero', async () => {
+    const ID_DRAFT2 = 'd'.repeat(24);
+    stubFetch([listRoute([meta(ID_DRAFT, 'draft'), meta(ID_DRAFT2, 'draft')]), fileRoute]);
+    mountPage(<Cv />);
+    const box = await screen.findByRole('checkbox', { name: /contains only the information I want to make public/ });
+    fireEvent.click(box);
+    expect(box).toBeChecked();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Preview' }).at(-1));
+    expect(screen.getByRole('checkbox', { name: /contains only the information I want to make public/ })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Publish this version' })).toBeDisabled();
+  });
+
+  it('supprimer le brouillon confirme ne confirme pas le brouillon suivant', async () => {
+    const ID_DRAFT2 = 'd'.repeat(24);
+    let items = [meta(ID_DRAFT, 'draft'), meta(ID_DRAFT2, 'draft')];
+    const calls = stubFetch([
+      ['DELETE', `/api/cv/${ID_DRAFT}`, () => {
+        items = items.slice(1);
+        return { ok: true, status: 204, json: async () => null };
+      }],
+      ['GET', `/api/cv/admin/`, () => pdfBlob()],
+      ['GET', '/api/cv/admin', () => json(200, { items })],
+    ]);
+    mountPage(<Cv />);
+    const name = /contains only the information I want to make public/;
+    fireEvent.click(await screen.findByRole('checkbox', { name }));
+    expect(screen.getByRole('checkbox', { name })).toBeChecked();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Preview' })).toHaveLength(1));
+    expect(screen.getByRole('checkbox', { name })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Publish this version' })).toBeDisabled();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
   it('retablir une version archivee apres confirmation', async () => {
     const calls = stubFetch([
       ['POST', `/api/cv/${ID_OLD}/publish`, () => json(200, { cv: meta(ID_OLD, 'published') })],

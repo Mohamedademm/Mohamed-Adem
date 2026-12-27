@@ -55,7 +55,7 @@ function fixture(mode) {
   put('theme-init.js', 'document.documentElement.dataset.theme="dark";');
   const locs = noindex ? [] : pages.filter((p) => p.kind === 'page').map((p) => `${BASE}${p.url}`);
   put('sitemap.xml', `<?xml version="1.0"?><urlset>${locs.map((l) => `<url><loc>${l}</loc></url>`).join('')}</urlset>`);
-  put('robots.txt', `User-agent: *\n${noindex ? 'Disallow: /' : 'Allow: /\nDisallow: /admin'}\n\nSitemap: ${BASE}/sitemap.xml\n`);
+  put('robots.txt', `User-agent: *\n${noindex ? 'Disallow: /\n' : 'Allow: /\n'}Disallow: /api/\nDisallow: /admin\n\nSitemap: ${BASE}/sitemap.xml\n`);
   return { dist, put, file: (rel) => join(dist, rel), edit: (rel, fn) => writeFileSync(join(dist, rel), fn(readFileSync(join(dist, rel), 'utf8'))) };
 }
 
@@ -131,7 +131,15 @@ describe('verify-dist : une regle, un fixture casse', () => {
   });
   it('verify-dist: rejette /admin indexable', () => {
     expect(broken('indexable', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /admin\n', '')))).toContain('/admin indexable');
+    expect(broken('indexable', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /api/\n', '')))).toContain('/api indexable');
+    expect(broken('noindex', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /api/\n', '')))).toContain('/api indexable');
+    expect(broken('noindex', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /admin\n', '')))).toContain('/admin indexable');
     expect(broken('indexable', (f) => f.edit('sitemap.xml', (s) => s.replace('</urlset>', `<url><loc>${BASE}/admin/</loc></url></urlset>`)))).toContain('/admin indexable');
+  });
+  it('verify-dist: rejette "Disallow: /admin/" seul (/admin resterait explorable)', () => {
+    for (const mode of ['indexable', 'noindex']) {
+      expect(broken(mode, (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /admin\n', 'Disallow: /admin/\n'))), mode).toContain('/admin indexable');
+    }
   });
   it('verify-dist: rejette og:image absente', () => {
     expect(broken('indexable', (f) => f.edit('fr/about/index.html', (s) => s.replace(/<meta property="og:image"[^>]*>/, '')))).toContain('og:image absente');
@@ -179,6 +187,64 @@ describe('verify-dist : CSP, pas de style ni on*= (reliquat securite)', () => {
   it('verify-dist: n accuse pas a tort (texte "onclick=" ou valeur d attribut)', () => {
     const ok = (f) => f.edit('fr/about/index.html', (s) => s.replace('accueil', 'saisir onclick=x ici').replace('<a href="/fr/">', '<a href="/fr/" title="a onload=b" data-one="1">'));
     expect(broken('indexable', ok)).toEqual([]);
+  });
+});
+
+describe('verify-dist : donnees personnelles et liens de suivi (T9.13)', () => {
+  const addBody = (rel, html) => (f) => f.edit(rel, (s) => s.replace('</div></body>', `${html}</div></body>`));
+  const ldWith = (o) => (f) => f.edit('fr/index.html', (s) => s.replace(/<script type="application\/ld\+json">.*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(o)}</script>`));
+  it('verify-dist rejette un e-mail dans le HTML', () => {
+    expect(broken('indexable', addBody('fr/about/index.html', '<p>ecrire a prenom.nom@exemple.fr</p>'))).toContain('e-mail');
+    expect(broken('indexable', addBody('en/contact/index.html', '<a href="mailto:a@b.fr">x</a>'))).toContain('e-mail');
+    expect(broken('noindex', addBody('fr/index.html', '<p>a@b.fr</p>'))).toContain('e-mail');
+  });
+  it('verify-dist n accuse pas a tort un nom d image en @2x', () => {
+    expect(broken('indexable', addBody('fr/about/index.html', '<img src="/og/default.jpg" alt="logo@2x.png">'))).toEqual([]);
+  });
+  it('verify-dist rejette un numero de telephone', () => {
+    expect(broken('indexable', addBody('fr/about/index.html', '<p>+33 6 12 34 56 78</p>'))).toContain('telephone');
+    expect(broken('indexable', addBody('fr/about/index.html', '<p>06 12 34 56 78</p>'))).toContain('telephone');
+    expect(broken('indexable', addBody('fr/about/index.html', '<a href="tel:0612345678">x</a>'))).toContain('telephone');
+  });
+  it('verify-dist rejette igsh=', () => {
+    expect(broken('indexable', addBody('fr/about/index.html', '<a href="https://www.instagram.com/x?igsh=abc">x</a>'))).toContain('igsh=');
+  });
+  it('verify-dist rejette utm_', () => {
+    expect(broken('indexable', addBody('en/about/index.html', '<a href="https://github.com/x?utm_source=a">x</a>'))).toContain('utm_');
+  });
+  it('verify-dist rejette S0umyajit', () => {
+    expect(broken('indexable', addBody('fr/index.html', '<p>S0umyajit</p>'))).toContain('S0umyajit');
+    expect(broken('indexable', (f) => f.edit('assets/app.js', (s) => `${s};"S0umyajit"`))).toContain('S0umyajit');
+  });
+  it('verify-dist: igsh= et utm_ restent permis dans le JS (le nettoyeur d URL les cite)', () => {
+    expect(broken('indexable', (f) => f.edit('assets/app.js', (s) => `${s};"x?igsh=1&utm_x=2"`))).toEqual([]);
+  });
+  it('verify-dist rejette un JSON-LD Person avec e-mail ou telephone', () => {
+    expect(broken('indexable', ldWith({ '@type': 'Person', email: 'x' }))).toContain('JSON-LD Person avec donnee personnelle');
+    expect(broken('indexable', ldWith({ '@type': 'Person', telephone: '+33' }))).toContain('JSON-LD Person avec donnee personnelle');
+    expect(broken('indexable', ldWith([{ '@graph': [{ '@type': 'Person', telephone: '1' }] }]))).toContain('JSON-LD Person avec donnee personnelle');
+  });
+  it('verify-dist rejette un sameAs non sur', () => {
+    const ld = (u) => ldWith({ '@type': 'Person', sameAs: u });
+    expect(broken('indexable', ld(['http://github.com/a']))).toContain('sameAs non sur');
+    expect(broken('indexable', ld(['https://u:p@github.com/a']))).toContain('sameAs non sur');
+    expect(broken('indexable', ld(['https://github.com/a?utm_x=1']))).toContain('utm_');
+    expect(broken('indexable', ld(['https://github.com/a', 'https://www.linkedin.com/in/b']))).toEqual([]);
+  });
+  it('verify-dist: sitemap contient /fr/resume/ et /en/resume/ avec hreflang', () => {
+    const fx = fixture('indexable');
+    const sm = readFileSync(fx.file('sitemap.xml'), 'utf8');
+    expect(sm).toContain(`${BASE}/fr/resume/`);
+    expect(sm).toContain(`${BASE}/en/resume/`);
+    expect(broken('indexable', (f) => f.edit('sitemap.xml', (s) => s.split('<url>').filter((u) => !u.includes('/en/resume/</loc>')).join('<url>')))).toContain('sitemap incomplet');
+    expect(broken('indexable', (f) => f.edit('fr/resume/index.html', (s) => s.replace(/<link rel="alternate" hreflang="en"[^>]*>/, '')))).toContain('hreflang non reciproque');
+  });
+  it('verify-dist rejette /api indexable (sitemap)', () => {
+    expect(broken('indexable', (f) => f.edit('sitemap.xml', (s) => s.replace('</urlset>', `<url><loc>${BASE}/api/cv/file</loc></url></urlset>`)))).toContain('/api indexable');
+  });
+  it('verify-dist rejette une page /admin ou /api prerendue en dist', () => {
+    expect(broken('indexable', (f) => f.put('admin/index.html', '<html></html>'))).toContain('/admin indexable');
+    expect(broken('indexable', (f) => f.put('api/index.html', '<html></html>'))).toContain('/api indexable');
   });
 });
 

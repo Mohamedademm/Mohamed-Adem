@@ -19,7 +19,7 @@ export const siteUrlSchema = httpUrlSchema.refine((v) => {
   return ![...u.searchParams.keys()].some((k) => TRACKING.test(k));
 }, 'URL must not carry credentials or tracking parameters');
 
-const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[^\s@<>]{2,}$/;
+const EMAIL = /^[^\s@<>?&%,;]{1,64}@[^\s@<>?&%,;]{1,190}\.[^\s@<>?&%,;]{2,}$/;
 const PHONE = /^[+0-9 ().-]{3,30}$/;
 const contactField = (pattern, what) =>
   z

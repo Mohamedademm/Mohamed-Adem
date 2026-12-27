@@ -38,8 +38,18 @@ describe('sitemap avec alternates', () => {
     expect(buildRobots(BASE)).toContain('Disallow: /admin\n');
   });
 
-  it('D4 noindex : sitemap vide et Disallow: /', () => {
+  it('robots : /api/ et /admin interdits en mode indexable', () => {
+    const r = buildRobots(BASE);
+    expect(r).toMatch(/^Disallow: \/api\/$/m);
+    expect(r).toMatch(/^Disallow: \/admin$/m);
+    expect(r).not.toMatch(/^Disallow: \/$/m);
+  });
+
+  it('D4 noindex : sitemap vide et Disallow: / (+ /api/ et /admin)', () => {
     expect(buildSitemap(slugs, BASE, { noindex: true })).not.toContain('<loc>');
-    expect(buildRobots(BASE, { noindex: true })).toMatch(/^Disallow: \/$/m);
+    const r = buildRobots(BASE, { noindex: true });
+    expect(r).toMatch(/^Disallow: \/$/m);
+    expect(r).toMatch(/^Disallow: \/api\/$/m);
+    expect(r).toMatch(/^Disallow: \/admin$/m);
   });
 });

@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import Content from './index.jsx';
+import AdminLayout from '../../components/AdminLayout.jsx';
+import { AuthProvider } from '../../context/AuthContext.jsx';
+import { I18nProvider } from '../../../i18n/I18nContext.jsx';
+import { render } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { json, mountPage, stubFetch, user } from '../Messages/testUtils.jsx';
 
 beforeEach(() => {
@@ -123,6 +129,51 @@ describe('Admin - editeur de contenu', () => {
     expect(await screen.findByRole('button', { name: 'Recharger le contenu' })).toBeInTheDocument();
   });
 
+  it("le bouton d'accordeon n'a pas de texte cache contradictoire avec aria-expanded", async () => {
+    stubFetch([getRoute(site())]);
+    mountPage(<Content />);
+    await screen.findByLabelText(/^Nom/);
+    const toggles = document.querySelectorAll('button[aria-controls]');
+    expect(toggles.length).toBeGreaterThan(0);
+    toggles.forEach((b) => {
+      expect(b.querySelector('.sr-only')).toBeNull();
+      expect(b.textContent).not.toMatch(/Replier|Déplier/);
+    });
+  });
+
+  describe('garde de navigation interne', () => {
+    const Where = () => <p data-testid="where">{useLocation().pathname}</p>;
+    const page = () => (
+      <>
+        <Link to="/admin/messages">Aller aux messages</Link>
+        <Where />
+        <Content />
+      </>
+    );
+    it('sans modification : navigation directe', async () => {
+      stubFetch([getRoute(site())]);
+      mountPage(page());
+      await screen.findByLabelText(/^Nom/);
+      await user.click(screen.getByRole('link', { name: 'Aller aux messages' }));
+      expect(screen.getByTestId('where')).toHaveTextContent('/admin/messages');
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+    it('avec modifications : confirmation, annuler reste, confirmer navigue', async () => {
+      stubFetch([getRoute(site())]);
+      mountPage(page());
+      await user.type(await screen.findByLabelText(/^Nom/), 'x');
+      await user.click(screen.getByRole('link', { name: 'Aller aux messages' }));
+      const dlg = await screen.findByRole('alertdialog');
+      expect(screen.getByTestId('where')).not.toHaveTextContent('/admin/messages');
+      await user.click(within(dlg).getByRole('button', { name: 'Annuler' }));
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.getByTestId('where')).not.toHaveTextContent('/admin/messages');
+      await user.click(screen.getByRole('link', { name: 'Aller aux messages' }));
+      await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Quitter' }));
+      await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/admin/messages'));
+    });
+  });
+
   it('suppression d\'une competence : confirmation requise', async () => {
     stubFetch([getRoute(site())]);
     mountPage(<Content />);
@@ -131,5 +182,59 @@ describe('Admin - editeur de contenu', () => {
     const dlg = screen.getByRole('alertdialog');
     await user.click(within(dlg).getByRole('button', { name: 'Supprimer' }));
     expect(screen.queryByText('Node')).toBeNull();
+  });
+});
+
+describe('Admin - deconnexion avec des modifications non enregistrees', () => {
+  const mount = () => {
+    stubFetch([getRoute(site())]);
+    const api = { me: vi.fn().mockResolvedValue({ admin: { email: 'admin@test.invalid' } }), login: vi.fn(), logout: vi.fn().mockResolvedValue({ ok: true }) };
+    render(
+      <I18nProvider>
+        <MemoryRouter initialEntries={['/admin/content']}>
+          <AuthProvider api={api}>
+            <Routes>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route path="content" element={<Content />} />
+                <Route path="login" element={<p>page de connexion</p>} />
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    return api;
+  };
+  const signOut = () => user.click(screen.getByRole('button', { name: 'Se déconnecter' }));
+
+  it('deconnexion avec modifications : dialogue, annuler garde la session et la saisie', async () => {
+    const api = mount();
+    const name = await screen.findByLabelText(/^Nom/);
+    await user.type(name, 'x');
+    await signOut();
+    const dialog = screen.getByRole('alertdialog');
+    expect(api.logout).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(api.logout).not.toHaveBeenCalled();
+    expect(name).toHaveValue('Mohamedx');
+  });
+
+  it('deconnexion avec modifications : confirmer deconnecte', async () => {
+    const api = mount();
+    await user.type(await screen.findByLabelText(/^Nom/), 'x');
+    await signOut();
+    const dialog = screen.getByRole('alertdialog');
+    await user.click(within(dialog).getAllByRole('button').find((b) => b.textContent !== 'Annuler'));
+    await waitFor(() => expect(api.logout).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('page de connexion')).toBeInTheDocument();
+  });
+
+  it('deconnexion sans modification : aucune confirmation', async () => {
+    const api = mount();
+    await screen.findByLabelText(/^Nom/);
+    await signOut();
+    await waitFor(() => expect(api.logout).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 });

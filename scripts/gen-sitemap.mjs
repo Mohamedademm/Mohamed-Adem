@@ -38,9 +38,9 @@ export function buildSitemap(slugs, base, { noindex = false } = {}) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}</urlset>\n`;
 }
 
-/** robots : /admin interdit ; noindex (D4) : tout est interdit. */
+/** robots : /api/ et /admin interdits (sans barre finale : "/admin/" laisserait "/admin" explorable) ; noindex (D4) : tout est interdit en plus. */
 export const buildRobots = (base, { noindex = false } = {}) =>
-  `User-agent: *\n${noindex ? 'Disallow: /' : 'Allow: /\nDisallow: /admin'}\n\nSitemap: ${base}/sitemap.xml\n`;
+  `User-agent: *\n${noindex ? 'Disallow: /\n' : 'Allow: /\n'}Disallow: /api/\nDisallow: /admin\n\nSitemap: ${base}/sitemap.xml\n`;
 
 /** Ecrit sitemap.xml et robots.txt dans dir (cree si besoin). Retourne le nombre d'URLs. */
 export function writeSeoFiles(dir, base, opts = {}) {

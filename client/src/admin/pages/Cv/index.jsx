@@ -70,7 +70,7 @@ export default function Cv() {
   const [selectedId, setSelectedId] = useState(null);
   const [notice, setNotice] = useState(null); // { kind: 'status' | 'alert', text }
   const [busy, setBusy] = useState(false);
-  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [confirmedId, setConfirmedId] = useState(null); // id de la version dont la publication est confirmee
   const [dialog, setDialog] = useState(null); // { kind: 'restore' | 'delete', item }
   const [dialogError, setDialogError] = useState(null);
   const inputRef = useRef(null);
@@ -80,6 +80,7 @@ export default function Cv() {
   const defaultId = (items.find((c) => c.status === 'draft') ?? published)?.id ?? null;
   const currentId = items.some((c) => c.id === selectedId) ? selectedId : defaultId;
   const current = items.find((c) => c.id === currentId);
+  const confirmPublish = currentId !== null && confirmedId === currentId;
 
   const say = (kind, text) => setNotice({ kind, text });
   const fail = (err, fallbackKey) => {
@@ -98,7 +99,7 @@ export default function Cv() {
     say('status', t('upload.busy'));
     try {
       const r = await adminApi.putRaw('/api/cv', file, 'application/pdf');
-      setConfirmPublish(false);
+      setConfirmedId(null);
       if (r?.cv?.id) setSelectedId(r.cv.id);
       say('status', t(r?.duplicate ? 'upload.duplicate' : 'upload.done'));
       reload();
@@ -118,7 +119,7 @@ export default function Cv() {
     say('status', t('publish.busy'));
     try {
       await adminApi.post(`/api/cv/${encodeURIComponent(item.id)}/publish`);
-      setConfirmPublish(false);
+      setConfirmedId(null);
       say('status', t(doneKey));
       reload();
       return true;
@@ -246,7 +247,7 @@ export default function Cv() {
                     <input
                       type="checkbox"
                       checked={confirmPublish}
-                      onChange={(e) => setConfirmPublish(e.target.checked)}
+                      onChange={(e) => setConfirmedId(e.target.checked ? current.id : null)}
                       className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]"
                     />
                     <span>{t('publish.confirm')}</span>
@@ -276,7 +277,10 @@ export default function Cv() {
                       </span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Button variant="secondary" aria-pressed={c.id === currentId} onClick={() => setSelectedId(c.id)}>
+                      <Button variant="secondary" aria-pressed={c.id === currentId} onClick={() => {
+                          if (c.id !== currentId) setConfirmedId(null); // revenir sur une version redemande la confirmation
+                          setSelectedId(c.id);
+                        }}>
                         {t('versions.preview')}
                       </Button>
                       <Button variant="secondary" onClick={() => download(c)}>

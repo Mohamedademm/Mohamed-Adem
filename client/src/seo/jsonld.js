@@ -1,12 +1,14 @@
 import { PROFILE } from '../content/profile.js';
 import { siteUrl } from './site.js';
 import { safeHttpUrl } from '../content/safeUrl.js';
+import { selectSocial } from '../content/site.js';
 import { pageUrl } from './urls.js';
 
 // Technologies connues (aucun jobTitle, e-mail, telephone, employeur ni diplome : non fournis, donc non inventes).
 export const KNOWN_SKILLS = Object.freeze(['MongoDB', 'Express', 'React', 'Next.js', 'Node.js', 'JavaScript', 'PHP', 'Go']);
 
-export function personLd() {
+/** site = contenu courant (useSite) ; sans lui (prerendu), le snapshot fige via PROFILE. */
+export function personLd(site) {
   const base = siteUrl();
   return {
     '@context': 'https://schema.org',
@@ -15,7 +17,7 @@ export function personLd() {
     name: PROFILE.name,
     url: base || undefined,
     knowsAbout: [...KNOWN_SKILLS],
-    sameAs: PROFILE.social.map((s) => safeHttpUrl(s.url)).filter(Boolean),
+    sameAs: (site ? selectSocial(site) : PROFILE.social).map((s) => safeHttpUrl(s.url)).filter(Boolean),
   };
 }
 

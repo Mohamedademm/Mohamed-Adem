@@ -35,7 +35,7 @@ describe('hash-password.js', () => {
     const r = run(`${PASSWORD} \r\n`);
     expect(await bcrypt.compare(`${PASSWORD} `, r.stdout.trim())).toBe(true);
     expect(await bcrypt.compare(PASSWORD, r.stdout.trim())).toBe(false);
-  });
+  }, 30000); // processus + 2 bcrypt : depasse 5 s quand la machine est chargee
 
   it.each([[''], ['short\n'], [`${'x'.repeat(73)}\n`]])(
     'refuses a bad password (%#): exit 1, empty stdout, password not echoed',

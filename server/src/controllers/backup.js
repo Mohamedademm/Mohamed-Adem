@@ -165,6 +165,7 @@ export function createBackupController(
       if (!parsed.success) {
         return fail(res, 400, 'VALIDATION_ERROR', 'Invalid request body', fieldErrors(parsed.error));
       }
+      const allowEmpty = req.query.allowEmptyProjects === '1';
       const { site: nextSite, projects: nextProjects } = parsed.data;
       const check = siteContentSchema.safeParse(nextSite); // defence in depth
       if (!check.success) return fail(res, 400, 'VALIDATION_ERROR', 'Invalid request body', fieldErrors(check.error));
@@ -174,10 +175,16 @@ export function createBackupController(
       const diff = computeDiff(current.content, currentProjects, nextSite, nextProjects);
       const state = stateFingerprint(current, currentProjects);
       const payloadHash = createHash('sha256')
-        .update(canonical({ site: nextSite, projects: nextProjects }))
+        .update(canonical({ site: nextSite, projects: nextProjects, allowEmptyProjects: allowEmpty }))
         .digest('hex');
 
+      // An empty project list would delete everything: only with an explicit flag bound to the confirmation token.
+      const emptyRefused = nextProjects.length === 0 && currentProjects.length > 0 && !allowEmpty;
+      const emptyFail = () =>
+        fail(res, 400, 'EMPTY_PROJECTS', 'Import would delete all projects; confirm with allowEmptyProjects=1');
+
       if (dry === '1') {
+        if (emptyRefused) return emptyFail();
         audit({ action: 'backup.import.dry-run', changes: !isEmptyDiff(diff) });
         res.set('Cache-Control', 'no-store');
         return res.json({
@@ -198,13 +205,25 @@ export function createBackupController(
         return fail(res, 403, 'CONFIRMATION_INVALID', 'Confirmation token invalid, expired or for other content');
       }
       if (seen !== state) return fail(res, 409, 'VERSION_CONFLICT', 'Content changed since the dry run');
+      if (emptyRefused) return emptyFail();
+      let projectsWritten = false;
       try {
-        // Everything is validated; site first (compare-and-set on its version), then projects in one bulk write.
-        if (diff.site.length) await repos.site.save(nextSite, current.version);
+        // Everything is validated. Projects first (single bulk write), then the site (compare-and-set on its version);
+        // if the site write fails, the previous projects are restored so the import is all-or-nothing.
         if (diff.projects.added.length + diff.projects.changed.length + diff.projects.removed.length) {
+          // Flag first: an ordered bulk write without a transaction can fail half-way and must be restored too.
+          projectsWritten = true;
           await repos.projects.replaceAll(nextProjects);
         }
+        if (diff.site.length) await repos.site.save(nextSite, current.version);
       } catch (e) {
+        if (projectsWritten) {
+          await repos.projects.replaceAll(currentProjects.map(cleanProject)).catch((rollbackError) => {
+            // Projects and site are now inconsistent. Only the error class is recorded: messages may carry data or URIs.
+            audit({ action: 'backup.import.rollback-failed', error: rollbackError?.name ?? 'Error' });
+            console.error(`[backup] import rollback failed: ${rollbackError?.name ?? 'Error'}`);
+          });
+        }
         if (e instanceof RepositoryError && e.code === 'VERSION_CONFLICT') {
           return fail(res, 409, 'VERSION_CONFLICT', 'Content changed since the dry run');
         }

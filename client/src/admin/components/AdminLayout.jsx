@@ -93,6 +93,7 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={onLogout}
+                data-leaves-page
                 className="inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-sm font-medium hover:border-accent"
               >
                 {t('logout')}

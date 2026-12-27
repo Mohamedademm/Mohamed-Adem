@@ -38,6 +38,16 @@ Toutes les routes ci-dessous exigent le cookie de session ; les mutations exigen
 
 Seed : `node server/src/seed/run.js` ne tourne qu'avec `NODE_ENV=development|test` et une URI locale (sinon `--force-i-know`) ; il ne cree que les slugs absents (`--overwrite` pour ecraser).
 
+## Variable de build (`scripts/build-prod.mjs`)
+
+| Variable | Role |
+| --- | --- |
+| `BUILD_PROD_OUTDIR` | Optionnel : dossier de sortie de `npm run build:prod` (defaut `client/dist`). Le build VIDE ce dossier : il doit etre absent, vide ou une ancienne sortie de build (`index.html`, `theme-init.js`, `assets/`). Refuse s'il contient la racine du projet, ou s'il contient ou se trouve dans un dossier source (`client/src`, `client/public`, `server`, `scripts`, `docs`, `.git`, `.github`, `node_modules`). |
+
 ## Note de dependances
 
 `rollup` est epingle a 4.62.0 (devDependency racine + `overrides`) pour forcer une version corrigee ; a retirer quand vite impose lui-meme une version >= celle-ci. `npm audit` complet signale vitest/tinypool (chaine de test seulement) : montee vitest 3 -> 5 a planifier sur une branche, jamais `npm audit fix --force` sans test.
+
+## Hebergement (modele, sans accord A1)
+
+`render.yaml` (racine) est un MODELE inactif : valeurs factices, secrets en `sync: false` (a saisir dans le tableau de bord de l'hebergeur). `CLIENT_ORIGIN` doit etre l'origine https exacte du front. `TRUST_PROXY=1` derriere un seul proxy. Voir `docs/DEPLOIEMENT.md`.

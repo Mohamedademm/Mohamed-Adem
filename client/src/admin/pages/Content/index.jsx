@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button.jsx';
 import { adminApi } from '../../../api/admin.js';
 import { useT } from '../../../i18n/useT.js';
@@ -36,7 +37,6 @@ function Group({ group, open, onToggle, dirtyCount, children }) {
             {dirtyCount > 0 ? <span className="ml-3 text-sm font-normal">* {t('dirty')}</span> : null}
           </span>
           <span aria-hidden="true">{open ? '−' : '+'}</span>
-          <span className="sr-only">{open ? t('collapse') : t('expand')}</span>
         </button>
       </h2>
       {/* Reste monte (hidden) : un brouillon n'est jamais perdu en repliant. */}
@@ -70,6 +70,40 @@ function Editor({ site: initialSite, onReload }) {
     window.addEventListener('beforeunload', h);
     return () => window.removeEventListener('beforeunload', h);
   }, [anyDirty]);
+
+  // Navigation interne (BrowserRouter : pas de useBlocker) : un clic sur un lien interne, ou sur une commande marquee
+  // data-leaves-page (deconnexion), avec des modifications non enregistrees est suspendu et confirme par dialogue.
+  const navigate = useNavigate();
+  const [leave, setLeave] = useState(null); // action suspendue, rejouee si l'on confirme
+  const replaying = useRef(false);
+  useEffect(() => {
+    if (!anyDirty) return undefined;
+    const h = (e) => {
+      if (replaying.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const control = e.target instanceof Element ? e.target.closest('[data-leaves-page]') : null;
+      if (control) {
+        e.preventDefault();
+        e.stopPropagation();
+        setLeave(() => () => {
+          replaying.current = true;
+          control.click();
+          replaying.current = false;
+        });
+        return;
+      }
+      const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const to = url.pathname + url.search + url.hash;
+      if (to === window.location.pathname + window.location.search + window.location.hash) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeave(() => () => navigate(to));
+    };
+    document.addEventListener('click', h, true);
+    return () => document.removeEventListener('click', h, true);
+  }, [anyDirty, navigate]);
 
   const version = site.meta.version;
   const reload = () => (anyDirty ? setConfirmReload(true) : onReload());
@@ -116,6 +150,19 @@ function Editor({ site: initialSite, onReload }) {
           onConfirm={() => {
             setConfirmReload(false);
             onReload();
+          }}
+        />
+      ) : null}
+      {leave ? (
+        <ConfirmDialog
+          title={t('leave.title')}
+          body={t('leave.body')}
+          confirmLabel={t('leave.confirm')}
+          cancelLabel={t('confirm.cancel')}
+          onCancel={() => setLeave(null)}
+          onConfirm={() => {
+            setLeave(null);
+            leave();
           }}
         />
       ) : null}

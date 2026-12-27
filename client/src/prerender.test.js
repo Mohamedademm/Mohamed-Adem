@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { assertSlug, listPages, resolveInside } from '../../scripts/lib/routes.mjs';
 import { projectsSeed } from '../../server/src/seed/projects.seed.js';
@@ -13,20 +13,27 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const BASE = 'https://exemple.test';
 const slugs = projectsSeed.map((p) => p.slug);
 let dist;
+// Asynchrone : un processus lance en synchrone bloque le worker Vitest ("Timeout calling onTaskUpdate" sous charge).
+const runNode = (args, options = {}) =>
+  new Promise((resolve) => {
+    execFile(process.execPath, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options }, (error, stdout, stderr) =>
+      resolve({ status: error ? (error.code ?? 1) : 0, stdout, stderr }),
+    );
+  });
 const read = (rel) => readFileSync(join(dist, rel), 'utf8');
 const strip = (html) => html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
 const count = (html, re) => (strip(html).match(re) ?? []).length;
 const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 const htmlFiles = () => walk(dist).filter((f) => f.endsWith('.html')).map((f) => relative(dist, f).replace(/\\/g, '/'));
 
-beforeAll(() => {
+beforeAll(async () => {
   dist = mkdtempSync(join(tmpdir(), 'prerender-dist-'));
   const env = { ...process.env, VITE_SITE_URL: BASE };
   delete env.VITE_NOINDEX;
   const vite = join(root, 'node_modules/vite/bin/vite.js');
-  const b = spawnSync(process.execPath, [vite, 'build', join(root, 'client'), '--outDir', dist, '--emptyOutDir', '--logLevel', 'error'], { env, encoding: 'utf8' });
+  const b = await runNode([vite, 'build', join(root, 'client'), '--outDir', dist, '--emptyOutDir', '--logLevel', 'error'], { env });
   if (b.status !== 0) throw new Error(`build client : ${b.stderr}${b.stdout}`);
-  const p = spawnSync(process.execPath, [join(root, 'scripts/prerender.mjs'), dist], { env, encoding: 'utf8' });
+  const p = await runNode([join(root, 'scripts/prerender.mjs'), dist], { env });
   if (p.status !== 0) throw new Error(`prerender : ${p.stderr}${p.stdout}`);
 }, 240000);
 
@@ -120,8 +127,8 @@ describe('prerender', () => {
     expect(html).toContain('href="/en/"');
   });
 
-  it('prerender refuse un dist deja prerendu', () => {
-    const r = spawnSync(process.execPath, [join(root, 'scripts/prerender.mjs'), dist], { env: { ...process.env, VITE_SITE_URL: BASE }, encoding: 'utf8' });
+  it('prerender refuse un dist deja prerendu', async () => {
+    const r = await runNode([join(root, 'scripts/prerender.mjs'), dist], { env: { ...process.env, VITE_SITE_URL: BASE } });
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/prerendu/);
   }, 60000);

@@ -1,0 +1,28 @@
+# MODELE : a activer apres accord A1 (hebergeur du back-end non choisi). Aucune valeur reelle ici.
+# Les secrets sont declares "sync: false" : a saisir dans le tableau de bord de l'hebergeur, jamais dans ce fichier.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_ORIGIN
+        value: https://exemple-factice.invalid
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
