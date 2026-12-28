@@ -41,11 +41,20 @@ afterAll(() => dist && rmSync(dist, { recursive: true, force: true }));
 
 describe('prerender', () => {
   it('dist contient toutes les pages (4 x 2 + projets x 2 + 404 + racine)', () => {
-    const expected = 5 * 2 + slugs.length * 2 + 2;
+    const expected = 5 * 2 + slugs.length * 2 + 3;
     expect(htmlFiles()).toHaveLength(expected);
     for (const f of ['index.html', '404.html', 'fr/index.html', 'en/about/index.html', 'fr/projects/index.html', 'en/contact/index.html', `fr/projects/${slugs[0]}/index.html`]) expect(existsSync(join(dist, f)), f).toBe(true);
   });
 
+
+  it('admin/index.html : coquille SPA vide, noindex, sans redirection', () => {
+    const html = read('admin/index.html');
+    expect(html).toContain('<div id="root"></div>');
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(html).not.toContain('http-equiv="refresh"');
+    expect(html).toMatch(/<script type="module"[^>]*src="\/assets\//);
+    expect(count(html, /<title>/g)).toBe(1);
+  });
 
   it('chaque feuille de style est declaree une seule fois par page', () => {
     for (const f of htmlFiles()) {
@@ -60,7 +69,8 @@ describe('prerender', () => {
 
   it('chaque route produit un h1 et un title uniques', () => {
     const titles = new Set();
-    for (const f of htmlFiles()) {
+    // La coquille admin n'a pas de contenu (rendu client) : testee a part.
+    for (const f of htmlFiles().filter((x) => x !== 'admin/index.html')) {
       const lang = f.startsWith('fr/') ? 'fr' : f.startsWith('en/') ? 'en' : '-';
       const html = read(f);
       expect(count(html, /<h1[\s>]/g), `${f} h1`).toBe(1);

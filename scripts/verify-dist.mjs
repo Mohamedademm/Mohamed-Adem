@@ -24,6 +24,16 @@ const attrsOf = (s) => Object.fromEntries([...s.matchAll(/([\w:-]+)="([^"]*)"/g)
 const tagsOf = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'gi'))].map((m) => attrsOf(m[1]));
 const metaContent = (html, key, val) => tagsOf(html, 'meta').find((a) => a[key] === val)?.content;
 
+/** Coquille SPA de l'admin : seule page admin admise, #root vide et noindex (aucun contenu prerendu). */
+function isAdminShell(source) {
+  const html = source.replace(/<!--[\s\S]*?-->/g, '');
+  const body = html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? '';
+  // Le corps ne contient que #root vide (et le <noscript> du gabarit).
+  if (body.replace(/<noscript>[\s\S]*?<\/noscript>/gi, '').trim() !== '<div id="root"></div>') return false;
+  if ([...html.matchAll(/<script\b([^>]*)>/gi)].some((m) => !attrsOf(m[1]).src)) return false;
+  return /noindex/.test(metaContent(html, 'name', 'robots') ?? '') && !/http-equiv="refresh"/i.test(html);
+}
+
 /** Fichier de dist pour un chemin public ('/fr/about/' -> fr/about/index.html), ou null s'il n'existe pas. */
 function fileFor(dist, pathname) {
   const rel = decodeURIComponent(pathname).replace(/^\/+/, '');
@@ -77,6 +87,7 @@ export function verifyDist(dist, { base, noindex = false, slugs = [] }) {
     const txt = read(f);
     if (txt.includes(HOSTS_FORBIDDEN)) bad('example.invalid', rel(f));
     if (/\.(html|js|css|xml|txt|json|svg|webmanifest|map)$/i.test(f)) scanPrivacy(txt, rel(f), /\.(js|map)$/i.test(f), bad);
+    if (rel(f) === 'admin/index.html' && isAdminShell(txt)) continue;
     if (/^(admin|api)(\/|$)/.test(rel(f))) bad(rel(f).startsWith('admin') ? '/admin indexable' : '/api indexable', rel(f), 'page prerendue interdite dans dist');
   }
 

@@ -16,12 +16,15 @@ describe('hebergement (statique, sans reseau)', () => {
     for (const h of c.headers) expect(h.source.startsWith('/')).toBe(true);
   });
 
-  it('repli /admin vers l index SPA, sans rewrite /api invente', () => {
+  it('repli /admin vers sa page dediee (slash final compris), sans rewrite /api invente', () => {
     const c = cfg();
     const r = c.rewrites ?? [];
     const admin = r.filter((x) => x.source.startsWith('/admin'));
     expect(admin.length).toBeGreaterThan(0);
-    for (const x of admin) expect(x.destination).toBe('/index.html');
+    // /index.html est la redirection vers /fr/ : l'admin a sa propre coquille.
+    for (const x of admin) expect(x.destination).toBe('/admin/index.html');
+    // trailingSlash: true => les sous-routes arrivent en /admin/x/ ; (.*) les couvre toutes.
+    expect(admin.map((x) => x.source)).toEqual(['/admin/(.*)']);
     expect(r.some((x) => x.source.startsWith('/api'))).toBe(false);
     expect(JSON.stringify({ ...c, $schema: undefined })).not.toMatch(/onrender|herokuapp|railway|https?:\/\//);
   });

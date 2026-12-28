@@ -136,6 +136,28 @@ describe('verify-dist : une regle, un fixture casse', () => {
     expect(broken('noindex', (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /admin\n', '')))).toContain('/admin indexable');
     expect(broken('indexable', (f) => f.edit('sitemap.xml', (s) => s.replace('</urlset>', `<url><loc>${BASE}/admin/</loc></url></urlset>`)))).toContain('/admin indexable');
   });
+  it('verify-dist: admet la coquille admin vide et noindex, rien d autre sous /admin', () => {
+    const shell = '<!doctype html><html lang="fr"><head><meta name="robots" content="noindex, nofollow"></head><body><div id="root"></div></body></html>';
+    const withAdmin = (name, html) => broken('indexable', (f) => {
+      mkdirSync(join(f.dist, 'admin'), { recursive: true });
+      writeFileSync(join(f.dist, 'admin', name), html);
+    });
+    expect(withAdmin('index.html', shell)).not.toContain('/admin indexable');
+    expect(withAdmin('index.html', shell.replace('noindex, nofollow', 'index'))).toContain('/admin indexable');
+    expect(withAdmin('index.html', shell.replace('<div id="root"></div>', '<div id="root"><h1>Admin</h1></div>'))).toContain('/admin indexable');
+    expect(withAdmin('login.html', shell)).toContain('/admin indexable');
+    const empty = '<div id="root"></div>';
+    for (const bad of [
+      shell.replace(empty, `${empty}<h1>Admin</h1>`), // contenu hors #root
+      shell.replace(empty, `<!-- ${empty} --><div id="root"><h1>Admin</h1></div>`), // leurre en commentaire
+      shell.replace(empty, `<script>const x='${empty}'</script><div id="root"><h1>Admin</h1></div>`), // leurre en script
+      shell.replace(empty, `${empty}<script>window.x=1</script>`), // script en ligne
+      shell.replace('<meta name="robots" content="noindex, nofollow">', '<!-- <meta name="robots" content="noindex"> -->'),
+    ])
+      expect(withAdmin('index.html', bad), bad).toContain('/admin indexable');
+    expect(withAdmin('index.html', shell.replace(empty, `${empty}\n<noscript><p>JavaScript requis</p></noscript>\n`))).not.toContain('/admin indexable');
+  });
+
   it('verify-dist: rejette "Disallow: /admin/" seul (/admin resterait explorable)', () => {
     for (const mode of ['indexable', 'noindex']) {
       expect(broken(mode, (f) => f.edit('robots.txt', (s) => s.replace('Disallow: /admin\n', 'Disallow: /admin/\n'))), mode).toContain('/admin indexable');

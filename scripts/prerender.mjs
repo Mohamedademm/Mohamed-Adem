@@ -57,6 +57,17 @@ export function assemble(template, { html, head, lang, kind, preload }) {
   return out;
 }
 
+/**
+ * Coquille de l'administration (rendu client seul) : #root vide, noindex, aucune redirection.
+ * index.html ne peut pas servir de repli : apres prerendu c'est la redirection vers /fr/.
+ */
+export function adminShell(template) {
+  return template
+    .replace(/<title>[\s\S]*?<\/title>\s*/, () => '')
+    .replace(/<meta\b[^>]*\bdata-seo-default\b[^>]*>\s*/g, () => '')
+    .replace('</head>', () => '  <title>Administration</title>\n    <meta name="robots" content="noindex, nofollow">\n  </head>');
+}
+
 /** Build SSR autonome (ssr.noExternal) dans outDir (dossier temporaire) ; retourne le chemin du module serveur. */
 export async function buildServerBundle(outDir) {
   await build({
@@ -93,6 +104,9 @@ export async function prerenderSite(dist = join(clientDir, 'dist')) {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, assemble(template, { ...r, kind: page.kind, preload }), 'utf8');
     }
+    const admin = resolveInside(dist, 'admin/index.html');
+    mkdirSync(dirname(admin), { recursive: true });
+    writeFileSync(admin, adminShell(template), 'utf8');
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
