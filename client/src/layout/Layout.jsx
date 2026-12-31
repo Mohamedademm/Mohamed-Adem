@@ -74,7 +74,13 @@ export default function Layout() {
       <div className="flex min-h-screen flex-col">
         <header onClick={onHeaderClick} className="sticky top-0 z-40">
           <Nav
-            brand={t('brand')}
+            brand={
+              // Sous sm, le nom complet repousse les boutons sur une 2e ligne : logo "BM." genere en CSS (compte dans le
+              // nom accessible, absent du texte indexe), nom toujours annonce.
+              <span className="max-sm:before:content-['BM.']">
+                <span className="max-sm:sr-only">{t('brand')}</span>
+              </span>
+            }
             label={t('nav.label')}
             openLabel={t('nav.open')}
             closeLabel={t('nav.close')}

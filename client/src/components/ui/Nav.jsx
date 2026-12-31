@@ -60,12 +60,12 @@ export default function Nav({
           aria-controls={menuId}
           aria-label={open ? closeLabel : openLabel}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-text md:hidden"
+          className="ml-auto inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-border text-text md:hidden"
         >
           {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
         </button>
         {/* DOM = ordre visuel aux deux echelles (aucun order-*) : marque, bouton (md:hidden), liste, actions.
-            Sous md le menu (pleine largeur) passe a la ligne sous marque+bouton, puis les actions. */}
+            Sous md, menu ferme : marque, bouton et actions sur une ligne ; ouvert, la liste (pleine largeur) passe dessous. */}
         <ul
           id={menuId}
           className={clsx(
@@ -80,8 +80,10 @@ export default function Nav({
                 aria-current={l.href === currentHref ? 'page' : undefined}
                 className={clsx(
                   linkCls,
-                  'relative',
-                  l.href === currentHref && 'nav-link-active after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded after:bg-accent',
+                  // Soulignement de l'ancien site : 5 px, deplie au survol, fixe sur la page courante.
+                  'md:px-2 lg:px-3', // a 768 px, px-3 renvoyait les boutons a la ligne
+                  'relative after:absolute after:inset-x-3 after:bottom-0 after:h-[5px] after:origin-left after:rounded after:bg-accent after:transition-transform motion-reduce:after:transition-none',
+                  l.href === currentHref ? 'nav-link-active after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100',
                 )}
                 onClick={() => setOpen(false)}
               >
@@ -90,7 +92,7 @@ export default function Nav({
             </li>
           ))}
         </ul>
-        <div className="flex w-full items-center justify-end gap-2 md:w-auto">{actions}</div>
+        <div className="ml-auto flex items-center gap-2 md:ml-0">{actions}</div>
       </div>
     </nav>
   );
