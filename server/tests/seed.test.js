@@ -30,7 +30,7 @@ describe('seed', () => {
     ).not.toThrow();
   });
 
-  it('every project has fr and en text, a repo or demo, live urls only for the two deployed', () => {
+  it('every project has fr and en text, a repo or demo, live urls only for the deployed one', () => {
     for (const p of projectsSeed) {
       for (const k of ['title', 'summary', 'problem', 'solution', 'result']) {
         expect(p[k].fr.trim().length).toBeGreaterThan(0);
@@ -39,7 +39,7 @@ describe('seed', () => {
       expect(p.repos.length + (p.demo.url ? 1 : 0)).toBeGreaterThan(0);
     }
     const live = projectsSeed.filter((p) => p.demo.type === 'live').map((p) => p.repos[0].split('/').pop());
-    expect(live.sort()).toEqual(['AL_amin', 'ayoub-PFE']);
+    expect(live).toEqual(['AL_amin']); // la demo ayoub-pfe n'existe plus (404)
   });
 
   it('no project invents a metric without toConfirm', () => {

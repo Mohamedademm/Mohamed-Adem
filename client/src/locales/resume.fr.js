@@ -5,5 +5,5 @@ export default {
   download: 'Télécharger le CV',
   viewer: 'Aperçu du CV au format PDF',
   fallback: 'Votre navigateur n’affiche pas le PDF : ouvrir le CV dans un nouvel onglet.',
-  unavailable: 'Le CV n’est pas disponible pour le moment. Utilisez le formulaire de contact.',
+  unavailable: 'Le CV n’est pas disponible en ligne pour le moment. Passez par la page Contact.',
 };

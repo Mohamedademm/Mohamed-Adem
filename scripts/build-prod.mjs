@@ -82,6 +82,16 @@ export function checkOutDir(dir, root) {
   return names.length === 0 || oldBuild ? { ok: true } : refuse('dossier non vide qui n est pas une ancienne sortie de build');
 }
 
+/** Vrai si l'hebergement reecrit /api vers un serveur (meme origine, cookie SameSite=Strict). */
+export const apiConfigured = (cfg) => (cfg.rewrites ?? []).some((r) => r.source.startsWith('/api'));
+
+/** Variables des builds enfants. VITE_NO_API toujours pose : une valeur heritee du shell ne decide de rien. */
+export const buildEnv = ({ base, noindex, hosting }) => ({
+  VITE_SITE_URL: base,
+  VITE_NO_API: apiConfigured(hosting) ? '' : '1',
+  ...(noindex ? { VITE_NOINDEX: '1' } : {}),
+});
+
 function fail(msg) {
   process.stderr.write(`build:prod ECHEC : ${msg}\n`);
   process.exit(1);
@@ -101,7 +111,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = fileURLToPath(new URL('../', import.meta.url));
   // D4 : ALLOW_PROVISIONAL=1 => build noindex (balise robots, Disallow: /, sitemap vide), jamais indexable.
   const noindex = process.env.ALLOW_PROVISIONAL === '1';
-  const env = { VITE_SITE_URL: url.base, ...(noindex ? { VITE_NOINDEX: '1' } : {}) };
+  const env = buildEnv({ base: url.base, noindex, hosting: JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')) });
   // BUILD_PROD_OUTDIR : sortie alternative (les tests ne doivent jamais ecraser client/dist). NODE_ENV=production force pour les enfants.
   const dist = process.env.BUILD_PROD_OUTDIR ? resolve(process.env.BUILD_PROD_OUTDIR) : join(root, 'client/dist');
   if (process.env.BUILD_PROD_OUTDIR) {

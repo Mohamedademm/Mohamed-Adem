@@ -2,6 +2,7 @@
 export default {
   title: 'Contact',
   intro: 'Un projet, une question ? Écrivez-moi via ce formulaire.',
+  'intro.static': 'Un projet, une question ? Contactez-moi via l’un de ces profils.',
   social: 'Retrouvez-moi aussi sur ces profils.',
   'social.heading': 'Coordonnées',
   'social.newTab': '(s’ouvre dans un nouvel onglet)',

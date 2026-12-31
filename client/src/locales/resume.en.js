@@ -5,5 +5,5 @@ export default {
   download: 'Download resume',
   viewer: 'Resume preview (PDF)',
   fallback: 'Your browser cannot display the PDF: open the resume in a new tab.',
-  unavailable: 'The resume is not available right now. Please check back soon or use the contact form.',
+  unavailable: 'The resume is not available online yet. Use the Contact page.',
 };

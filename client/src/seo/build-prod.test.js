@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkSiteUrl, checkProvisional, checkOutDir, scanForbidden } from '../../../scripts/build-prod.mjs';
+import { checkSiteUrl, checkProvisional, checkOutDir, scanForbidden, apiConfigured, buildEnv } from '../../../scripts/build-prod.mjs';
 
 const script = fileURLToPath(new URL('../../../scripts/build-prod.mjs', import.meta.url));
 const runScript = (env) => spawnSync(process.execPath, [script], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
@@ -40,6 +40,18 @@ afterAll(() => {
 });
 
 describe('build:prod garde-fous', () => {
+  it('buildEnv : VITE_NO_API suit vercel.json, et ecrase une valeur heritee', () => {
+    expect(buildEnv({ base: 'https://a.test', noindex: false, hosting: {} }).VITE_NO_API).toBe('1');
+    const api = { rewrites: [{ source: '/api/(.*)', destination: 'https://api.test/$1' }] };
+    expect(buildEnv({ base: 'https://a.test', noindex: false, hosting: api }).VITE_NO_API).toBe('');
+  });
+
+  it('apiConfigured : vrai seulement si vercel.json reecrit /api', () => {
+    expect(apiConfigured({ rewrites: [{ source: '/admin/(.*)', destination: '/admin/index.html' }] })).toBe(false);
+    expect(apiConfigured({})).toBe(false);
+    expect(apiConfigured({ rewrites: [{ source: '/api/(.*)', destination: 'https://api.test/api/$1' }] })).toBe(true);
+  });
+
   it('VITE_SITE_URL : absent, http, invalide ou example.invalid refuses ; https reel accepte', () => {
     for (const bad of [undefined, '', 'pas une url', 'http://monsite.fr', 'https://example.invalid', 'https://a.example.invalid/'])
       expect(checkSiteUrl(bad).ok, String(bad)).toBe(false);

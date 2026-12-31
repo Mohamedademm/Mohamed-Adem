@@ -5,6 +5,7 @@ Rien n'est deploye ni relie. Ce document decrit l'etat prepare et la procedure.
 ## Front (Vercel, statique)
 - `vercel.json` : `npm ci`, `npm run build:prod` (exige `VITE_SITE_URL`, origine https seule), sortie `client/dist`.
 - `/admin/` : page dédiée `admin/index.html` (coquille vide `noindex`, générée par le prérendu) ; `/admin/*` : rewrite `/admin/(.*)` vers cette page. `/index.html` ne convient pas (redirection vers `/fr/`). Vérifier après déploiement : `/admin/` et `/admin/login/` = 200.
+- Sans serveur : tant que `vercel.json` ne reecrit pas `/api`, `build:prod` pose `VITE_NO_API=1`. Le formulaire de contact et le CV sont remplaces par les profils publics ; ils reviennent au build qui suit l'ajout du rewrite.
 - En-tetes : CSP en Report-Only, Permissions-Policy, COOP, noindex et no-store sur `/admin*`.
 
 ## Back-end (apres A1)

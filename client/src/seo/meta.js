@@ -20,12 +20,12 @@ export const META = Object.freeze({
     en: { title: `Projects · ${NAME}`, description: `Projects by ${NAME}: websites, applications and connected devices, filterable by technology.` },
   },
   contact: {
-    fr: { title: `Contact · ${NAME}`, description: `Contacter ${NAME} via le formulaire ou ses profils GitHub, LinkedIn et Instagram.` },
-    en: { title: `Contact · ${NAME}`, description: `Get in touch with ${NAME} through the form or the GitHub, LinkedIn and Instagram profiles.` },
+    fr: { title: `Contact · ${NAME}`, description: `Contacter ${NAME} via ses profils GitHub, LinkedIn et Instagram.` },
+    en: { title: `Contact · ${NAME}`, description: `Get in touch with ${NAME} through the GitHub, LinkedIn and Instagram profiles.` },
   },
   resume: {
-    fr: { title: `Résumé · ${NAME}`, description: `Le CV de ${NAME}, développeur full stack MERN : consultation en ligne et téléchargement au format PDF.` },
-    en: { title: `Resume · ${NAME}`, description: `The resume of ${NAME}, MERN full stack developer: read it online or download it as a PDF.` },
+    fr: { title: `Résumé · ${NAME}`, description: `Le CV de ${NAME}, développeur full stack MERN.` },
+    en: { title: `Resume · ${NAME}`, description: `The resume of ${NAME}, MERN full stack developer.` },
   },
   notFound: {
     fr: { title: `Page introuvable · ${NAME}`, description: 'Cette page n’existe pas ou a été déplacée.' },

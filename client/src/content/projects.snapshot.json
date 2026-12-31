@@ -262,8 +262,8 @@
       "en": "Web platform with a React.js front end and a Node.js / Express.js backend, reachable via QR code."
     },
     "result": {
-      "fr": "Plateforme en ligne (démo live).",
-      "en": "Platform online (live demo)."
+      "fr": "Plateforme web développée.",
+      "en": "Web platform built."
     },
     "stack": [
       "React",
@@ -274,8 +274,7 @@
       "https://github.com/Mohamedademm/ayoub-PFE"
     ],
     "demo": {
-      "type": "live",
-      "url": "https://ayoub-pfe.vercel.app"
+      "type": "none"
     },
     "featured": false,
     "order": 7,

@@ -2,6 +2,7 @@
 export default {
   title: 'Contact',
   intro: 'Got a project or a question? Write to me with this form.',
+  'intro.static': 'Got a project or a question? Reach me through one of these profiles.',
   social: 'You can also find me on these profiles.',
   'social.heading': 'Contact details',
   'social.newTab': '(opens in a new tab)',
